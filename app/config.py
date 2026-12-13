@@ -74,7 +74,7 @@ def resolve_model(provider: str, request_model: str | None = None) -> str:
         return cfg.model
     p = provider.lower().strip()
     if p == "gemini":
-        return "gemini-2.5-flash"
+        return "gemini-4-hydrogen"
     if p == "anthropic":
-        return "claude-sonnet-4-20250514"
+        return "claude-sonnet-5-5"
     return ""

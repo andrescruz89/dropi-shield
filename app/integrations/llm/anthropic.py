@@ -10,7 +10,7 @@ from app.integrations.llm.base import LLMClient, PROMPT_INJECTION_GUARD, extract
 class AnthropicLLMClient(LLMClient):
     """Cliente Anthropic usando AsyncAnthropic."""
 
-    def __init__(self, api_key: str, model: str = "claude-sonnet-4-20250514"):
+    def __init__(self, api_key: str, model: str = "claude-sonnet-5-5"):
         self.client = AsyncAnthropic(api_key=api_key)
         self.model = model
 

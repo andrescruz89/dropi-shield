@@ -17,14 +17,6 @@ from app.integrations.toon_parser import (
     parse_toon_tabular,
 )
 
-# Tabla local de respaldo para ciudades frecuentes de Ecuador (verificado con search_cities)
-ECUADOR_CITY_FALLBACK = {
-    "GUAYAQUIL": {"id": 732, "department_id": 44, "name": "GUAYAQUIL", "cod_dane": "201001002001", "zip_code": "1", "state": "GUAYAS"},
-    "QUITO": {"id": 657, "department_id": 43, "name": "QUITO", "cod_dane": "101001001001", "zip_code": "1", "state": "PICHINCHA"},
-    "CUENCA": {"id": 545, "department_id": 53, "name": "CUENCA", "cod_dane": "010150", "zip_code": "1", "state": "AZUAY"},
-}
-
-
 class McpDropiGateway(DropiGateway):
     """Cliente real contra https://mcp.dropi.co/mcp con caché corta de solo lectura."""
 
@@ -54,7 +46,10 @@ class McpDropiGateway(DropiGateway):
                 session.call_tool(tool_name, arguments=args),
                 timeout=MCP_TIMEOUT_SECONDS,
             )
-            return "\n".join(c.text for c in res.content if hasattr(c, "text"))
+            text = "\n".join(c.text for c in res.content if hasattr(c, "text"))
+            if getattr(res, "isError", False):
+                raise RuntimeError(f"Dropi MCP tool '{tool_name}' falló: {text or 'sin detalle'}")
+            return text
 
     async def list_tools(self) -> list[str]:
         async with open_dropi_mcp_session() as session:
@@ -139,18 +134,13 @@ class McpDropiGateway(DropiGateway):
             return cached, ["[MCP CACHE] search_cities"]
 
         trace: list[str] = []
-        try:
-            raw = await self._call_tool_text("search_cities", {"name": clean}, trace)
-            rows = parse_toon_tabular(raw, "items")
-            if rows:
-                city = rows[0]
-                self._set_cached(cache_key, city)
-                return city, trace
-        except Exception as exc:
-            logger.warning("search_cities falló para %s: %s", clean, exc)
-
-        fallback = ECUADOR_CITY_FALLBACK.get(clean.upper())
-        return fallback, trace
+        raw = await self._call_tool_text("search_cities", {"name": clean}, trace)
+        rows = parse_toon_tabular(raw, "items")
+        if not rows:
+            return None, trace
+        city = rows[0]
+        self._set_cached(cache_key, city)
+        return city, trace
 
     async def quote_shipping(
         self,

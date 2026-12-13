@@ -141,7 +141,9 @@ class IncomingOrder(BaseModel):
 
 class ShieldProposal(BaseModel):
     decision: ShieldDecision
-    risk_score: float
+    risk_score: float = Field(..., ge=0.0, le=100.0)
+    verdict_source: Literal["IA", "REGLAS"] = "REGLAS"
+    history_found: bool = False
     buyer_type: str = ""
     risk_label: str = ""
     delivery_probability: float | None = None

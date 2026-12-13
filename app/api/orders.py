@@ -68,10 +68,13 @@ def api_create_order(req: CreateOrderInput):
         if req.preset:
             order = create_preset_order(req.preset)
         else:
-            if not (req.customer_name and req.phone and req.city and req.sku):
+            if not all(
+                value and value.strip()
+                for value in (req.customer_name, req.phone, req.state, req.city, req.sku)
+            ):
                 raise HTTPException(
                     status_code=400,
-                    detail="Indica preset o completa customer_name, phone, city y sku.",
+                    detail="Indica preset o completa customer_name, phone, state (provincia), city y sku.",
                 )
             order = create_incoming_order(
                 customer_name=req.customer_name,

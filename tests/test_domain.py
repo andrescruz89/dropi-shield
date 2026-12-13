@@ -1,5 +1,9 @@
 """Pruebas unitarias obligatorias del dominio y parser TOON (§10.4)."""
 
+import asyncio
+
+import pytest
+
 from app.domain.carrier_scoring import score_carriers, smoothed_delivery_probability
 from app.domain.models import IncomingOrder, OrderDraft, StoreSettings
 from app.domain.order_draft import (
@@ -10,7 +14,11 @@ from app.domain.order_draft import (
 )
 from app.domain.profitability import calculate_profitability, compute_min_sale_price
 from app.domain.risk_policy import combine_return_rates, return_rate_from_shield
+from app.config import resolve_model
+from app.integrations.dropi_mcp import McpDropiGateway
 from app.integrations.toon_parser import parse_toon_products, parse_toon_tabular
+from app.services.substitute_service import _token_similarity
+from app.services.substitute_service import _token_similarity
 
 
 def test_profitability_formulas():
@@ -32,6 +40,22 @@ def test_profitability_formulas():
     assert res.expected_profit == 4.60
     assert res.max_cpa == 6.60
     assert res.min_sale_price_for_target == compute_min_sale_price(10.0, 4.5, 0.0, 2.0, 0.20, 1.0, 2.0)
+
+
+def test_llm_model_defaults_and_override():
+    assert resolve_model("gemini") == "gemini-4-hydrogen"
+    assert resolve_model("anthropic") == "claude-sonnet-5-5"
+    assert resolve_model("gemini", "gemini-4-neon") == "gemini-4-neon"
+
+
+def test_title_similarity_rejects_unrelated_products():
+    assert _token_similarity("Depiladora Femenina 4 N 1", "Depilador 2 en 1 portátil") >= 0.55
+    assert _token_similarity("Depiladora Femenina 4 N 1", "Soporte Adhesivo Multiuso") == 0.0
+
+
+def test_title_similarity_rejects_unrelated_products():
+    assert _token_similarity("Depiladora Femenina 4 N 1", "Depilador 2 en 1 portátil") >= 0.55
+    assert _token_similarity("Depiladora Femenina 4 N 1", "Soporte Adhesivo Multiuso") == 0.0
 
 
 def test_profitability_missing_shipping_not_calculable():
@@ -118,3 +142,17 @@ def test_toon_parser_real_snippets():
     assert prods[0]["id"] == 6572
     assert prods[0]["sale_price"] == 11
     assert prods[0]["categories"] == ["Jugueteria"]
+
+
+def test_city_resolution_surfaces_mcp_failure(monkeypatch):
+    gateway = McpDropiGateway()
+
+    async def fail_call(tool_name, arguments, trace):
+        raise RuntimeError(
+            f"Dropi MCP unavailable for {tool_name} ({len(arguments)} args, {len(trace)} trace entries)"
+        )
+
+    monkeypatch.setattr(gateway, "_call_tool_text", fail_call)
+
+    with pytest.raises(RuntimeError, match="Dropi MCP unavailable"):
+        asyncio.run(gateway.resolve_city("Guayaquil"))

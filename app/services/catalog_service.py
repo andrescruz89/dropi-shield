@@ -1,6 +1,6 @@
 """Servicio de catálogo de la tienda (RF-1)."""
 
-from app.domain.models import DropiIdHistoryEntry, StoreProduct, utc_now_iso
+from app.domain.models import StoreProduct, utc_now_iso
 from app.integrations.dropi_gateway import DropiGateway
 from app.services.stores import products_store
 
@@ -76,39 +76,3 @@ def update_product_fields(
         raise KeyError(f"Producto {sku} no encontrado")
     save_store_products(products)
     return target
-
-
-def apply_catalog_substitution(
-    sku: str,
-    new_dropi_id: int,
-    new_cost: float,
-    motivo: str,
-    new_variation_id: int | None = None,
-) -> StoreProduct | None:
-    """Actualiza el dropi_product_id y supplier_cost en products.json conservando historial (RF-1.3, RF-4.5)."""
-    products = list_store_products()
-    now = utc_now_iso()
-    updated: StoreProduct | None = None
-    for p in products:
-        if p.sku == sku:
-            if p.dropi_id_history:
-                p.dropi_id_history[-1].hasta = now
-            p.dropi_product_id = int(new_dropi_id)
-            p.variation_id = new_variation_id
-            p.supplier_cost = round(float(new_cost), 2)
-            p.dropi_live_price = round(float(new_cost), 2)
-            p.status = "ACTIVE"
-            p.last_checked_at = now
-            p.dropi_id_history.append(
-                DropiIdHistoryEntry(
-                    id=int(new_dropi_id),
-                    costo=round(float(new_cost), 2),
-                    desde=now,
-                    motivo=motivo,
-                )
-            )
-            updated = p
-            break
-    if updated:
-        save_store_products(products)
-    return updated

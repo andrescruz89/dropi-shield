@@ -12,7 +12,7 @@ from app.config import (
     set_ai_config,
 )
 from app.domain.models import StoreSettings
-from app.services.order_service import load_settings, save_settings
+from app.services.order_service import clear_supplier_flow_orders, load_settings, save_settings
 from app.services.stores import get_gateway, reset_demo_data
 
 router = APIRouter(prefix="/api", tags=["system"])
@@ -78,4 +78,5 @@ def api_demo_reset():
     if not DEMO_ENABLED:
         raise HTTPException(status_code=403, detail="El modo demo está desactivado por configuración.")
     reset_demo_data()
+    clear_supplier_flow_orders()
     return {"status": "ok", "message": "Datos de demostración restablecidos."}

@@ -42,6 +42,7 @@ export function renderOrderPanel(order) {
     <dl class="space-y-2 text-xs">
       <div class="flex justify-between gap-2"><dt class="text-slate-400">Cliente:</dt><dd class="text-white font-medium">${esc(order.masked_customer)}</dd></div>
       <div class="flex justify-between gap-2"><dt class="text-slate-400">Teléfono:</dt><dd class="text-white font-mono">${esc(order.masked_phone)}</dd></div>
+      <div class="flex justify-between gap-2"><dt class="text-slate-400">Provincia:</dt><dd class="text-white">${esc(order.state || "—")}</dd></div>
       <div class="flex justify-between gap-2"><dt class="text-slate-400">Ciudad:</dt><dd class="text-white">${esc(order.city)}</dd></div>
       <div class="flex justify-between gap-2"><dt class="text-slate-400">Dirección:</dt><dd class="text-slate-300">${esc(order.masked_address)}</dd></div>
       <hr class="border-slate-800 my-2" />
@@ -114,6 +115,8 @@ export function renderOrderPanel(order) {
 
 export function renderShieldProposal(proposal) {
   const box = document.getElementById("actionProposalBox");
+  const delivery = proposal.delivery_probability == null ? "Sin dato" : `${proposal.delivery_probability}%`;
+  const returns = proposal.return_probability == null ? "Sin dato" : `${proposal.return_probability}%`;
   const badge =
     proposal.decision === "APROBAR"
       ? `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">APROBAR</span>`
@@ -124,14 +127,26 @@ export function renderShieldProposal(proposal) {
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2">
           <span class="text-sm font-bold text-white">🛡️ Resultado del Escudo</span>
+          <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${proposal.verdict_source === "IA" ? "bg-indigo-500/20 text-indigo-300 border border-indigo-500/40" : "bg-slate-800 text-slate-300 border border-slate-700"}">
+            ${proposal.verdict_source === "IA" ? "VEREDICTO IA" : "RESPALDO POR REGLAS"}
+          </span>
           ${badge}
           ${sourceBadge(proposal.source)}
         </div>
-        <span class="text-xs font-semibold text-slate-300">Riesgo: ${Math.round(proposal.risk_score)}/100</span>
+        <span class="text-sm font-bold text-slate-200">Riesgo evaluado: ${Math.round(proposal.risk_score)}/100</span>
       </div>
-      <div class="text-xs text-slate-300">${esc(proposal.reason)}</div>
-      <div class="text-[11px] text-slate-400">
-        Huella: <b>${esc(proposal.buyer_type)}</b> · ${esc(proposal.risk_label)} · ${esc(proposal.return_rate_explanation)}
+      <div class="p-3 rounded-lg bg-indigo-950/30 border border-indigo-900/50">
+        <div class="text-[10px] uppercase tracking-wider text-indigo-300 mb-1">Análisis y veredicto</div>
+        <div class="text-sm text-slate-200 leading-relaxed">${esc(proposal.reason)}</div>
+      </div>
+      <div class="p-3 rounded-lg bg-slate-900 border border-slate-800 space-y-1">
+        <div class="text-[10px] uppercase tracking-wider text-slate-400">Señales recibidas de Dropi</div>
+        <div class="text-xs text-slate-300">
+          ${proposal.history_found ? "Historial disponible" : "Sin historial"} ·
+          Perfil: <b>${esc(proposal.buyer_type)}</b> · ${esc(proposal.risk_label)}
+        </div>
+        <div class="text-xs text-slate-300">Entregas: <b>${esc(delivery)}</b> · Devoluciones: <b>${esc(returns)}</b></div>
+        <div class="text-[10px] text-slate-500">Tasa usada para rentabilidad: ${esc(proposal.return_rate_explanation)}</div>
       </div>
       <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800 text-xs text-emerald-200">
         <div class="text-[10px] text-slate-400 mb-1">Mensaje WhatsApp sugerido:</div>
@@ -180,7 +195,7 @@ export function renderSupplierProposal(data) {
           )
           .join("")}
       </div>`
-    : `<p class="text-xs text-slate-400 mt-2">No se encontraron sustitutos más baratos con stock disponible.</p>`;
+    : `<p class="text-xs text-slate-400 mt-2">No se encontraron productos con título y uso suficientemente similares, menor costo y stock disponible en Dropi.</p>`;
 
   box.innerHTML = `
     <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
@@ -191,7 +206,7 @@ export function renderSupplierProposal(data) {
       <p class="text-xs text-slate-200">${esc(pc.reason)}</p>
       <div class="flex flex-wrap gap-2 pt-1">
         ${
-          pc.live_price !== null
+          pc.live_price !== null && pc.status !== "OUT_OF_STOCK" && pc.status !== "UNAVAILABLE"
             ? `<button onclick="window.appActions.acceptNewCost(${Number(pc.live_price)})"
                 class="text-xs px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200">
                 Mantener producto y aceptar costo ${money(pc.live_price)}

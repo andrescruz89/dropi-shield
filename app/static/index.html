@@ -51,19 +51,19 @@
     <!-- CONFIGURACIÓN IA EN MEMORIA -->
     <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-        <div class="text-xs text-slate-300 font-semibold">⚙️ Motor IA opcional (similitud de sustitutos y mensajes; el cálculo de dinero siempre es determinista)</div>
+        <div class="text-xs text-slate-300 font-semibold">⚙️ Motor IA opcional (veredicto del Escudo y similitud de sustitutos; los cálculos de dinero siguen siendo deterministas)</div>
         <span id="keyStatusBadge" class="text-[11px] px-2.5 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700">Sin API Key en sesión (usa respaldo determinista)</span>
       </div>
       <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-end">
         <div class="md:col-span-3">
-          <select id="aiProvider" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white">
+          <select id="aiProvider" onchange="window.appActions.updateAiModels()"
+            class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white">
             <option value="gemini">Google Gemini</option>
             <option value="anthropic">Anthropic (Claude)</option>
           </select>
         </div>
         <div class="md:col-span-3">
-          <input type="text" id="aiModel" placeholder="Modelo (opcional, ej. gemini-2.5-flash)"
-            class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white" />
+          <select id="aiModel" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white"></select>
         </div>
         <div class="md:col-span-4">
           <input type="password" id="aiKey" placeholder="API Key (solo en memoria)"
@@ -95,30 +95,50 @@
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h2 class="text-sm font-semibold text-white">Simulador de Orden Entrante</h2>
-          <div class="flex flex-wrap gap-1.5">
+          <!-- <div class="flex flex-wrap gap-1.5">
             <button onclick="window.appActions.createPreset('normal')" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200">1. Orden normal</button>
             <button onclick="window.appActions.createPreset('price_increased')" class="text-[11px] px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 font-medium">2. Proveedor subió precio</button>
             <button onclick="window.appActions.createPreset('high_risk')" class="text-[11px] px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300">3. Comprador riesgo alto</button>
             <button onclick="window.appActions.createPreset('carrier_tradeoff')" class="text-[11px] px-2.5 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 text-sky-300">4. Flete vs. entrega</button>
             <button onclick="window.appActions.createPreset('low_margin')" class="text-[11px] px-2.5 py-1 rounded-lg bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/30 text-purple-300">5. Margen bajo mínimo</button>
             <button onclick="window.appActions.createPreset('random')" class="text-[11px] px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-semibold">🎲 Orden aleatoria</button>
-          </div>
+          </div> -->
         </div>
 
         <form onsubmit="window.appActions.createManualOrder(event)" class="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-end">
-          <div class="md:col-span-3">
-            <label class="block text-[11px] text-slate-400 mb-1">Cliente</label>
-            <input id="ordCustomer" required placeholder="Nombre y apellido" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+          <div class="md:col-span-2">
+            <label for="ordCustomer" class="block text-[11px] text-slate-400 mb-1">Cliente</label>
+            <div class="relative">
+              <input id="ordCustomer" type="password" autocomplete="off" required placeholder="Nombre y apellido"
+                class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 pr-14 text-xs text-white" />
+              <button type="button" data-sensitive-input="ordCustomer" aria-label="Mostrar nombre del cliente"
+                aria-pressed="false" onclick="window.appActions.toggleSensitiveField('ordCustomer', this)"
+                class="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-indigo-300 hover:text-white">
+                Mostrar
+              </button>
+            </div>
           </div>
           <div class="md:col-span-2">
-            <label class="block text-[11px] text-slate-400 mb-1">Teléfono</label>
-            <input id="ordPhone" required placeholder="0991234567" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+            <label for="ordPhone" class="block text-[11px] text-slate-400 mb-1">Teléfono</label>
+            <div class="relative">
+              <input id="ordPhone" type="password" inputmode="tel" autocomplete="off" required placeholder="0991234567"
+                class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 pr-14 text-xs text-white" />
+              <button type="button" data-sensitive-input="ordPhone" aria-label="Mostrar teléfono"
+                aria-pressed="false" onclick="window.appActions.toggleSensitiveField('ordPhone', this)"
+                class="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-indigo-300 hover:text-white">
+                Mostrar
+              </button>
+            </div>
+          </div>
+          <div class="md:col-span-2">
+            <label class="block text-[11px] text-slate-400 mb-1">Provincia</label>
+            <input id="ordState" required value="Santa Elena" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white" />
           </div>
           <div class="md:col-span-2">
             <label class="block text-[11px] text-slate-400 mb-1">Ciudad</label>
-            <input id="ordCity" required value="Guayaquil" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+            <input id="ordCity" required value="Muey" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white" />
           </div>
-          <div class="md:col-span-3">
+          <div class="md:col-span-2">
             <label class="block text-[11px] text-slate-400 mb-1">Producto del catálogo</label>
             <select id="ordSku" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white"></select>
           </div>
@@ -167,7 +187,7 @@
                 </div>
 
                 <div id="actionProposalBox" class="text-xs text-slate-400">
-                  Pulsa una de las 3 acciones arriba para analizar la orden antes de enviarla a Dropi.
+                  Pulsa una acción para analizar la orden. El resultado se conserva por orden durante esta sesión; al volver a esa opción se muestra sin repetir la consulta.
                 </div>
               </div>
 
@@ -247,11 +267,93 @@
       lastShieldProposal: null,
       lastSupplierData: null,
       lastCarriersData: null,
+      analysesByOrder: {},
       dryRunGlobal: true,
+    };
+
+    const AI_MODELS = {
+      gemini: [
+        { id: "gemini-4-hydrogen", label: "Gemini 4 Hydrogen (rápido, recomendado)" },
+        { id: "gemini-4-neon", label: "Gemini 4 Neon (equilibrado)" },
+        { id: "gemini-4-carbon", label: "Gemini 4 Carbon (mayor capacidad)" },
+        { id: "gemini-3.5-flash-lite", label: "Gemini 3.5 Flash-Lite (alternativa)" },
+      ],
+      anthropic: [
+        { id: "claude-sonnet-5-5", label: "Claude Sonnet 5.5 (recomendado)" },
+        { id: "claude-haiku-5-5", label: "Claude Haiku 5.5 (rápido y económico)" },
+        { id: "claude-opus-5-5", label: "Claude Opus 5.5 (mayor capacidad)" },
+      ],
     };
 
     function getSource() {
       return document.getElementById("globalSource").value;
+    }
+
+    function toggleSensitiveField(inputId, button) {
+      const input = document.getElementById(inputId);
+      const showValue = input.type === "password";
+      input.type = showValue ? "text" : "password";
+      button.textContent = showValue ? "Ocultar" : "Mostrar";
+      button.setAttribute("aria-label", `${showValue ? "Ocultar" : "Mostrar"} ${inputId === "ordPhone" ? "teléfono" : "nombre del cliente"}`);
+      button.setAttribute("aria-pressed", String(showValue));
+    }
+
+    function clearSensitiveFields() {
+      for (const inputId of ["ordCustomer", "ordPhone"]) {
+        const input = document.getElementById(inputId);
+        input.value = "";
+        input.type = "password";
+        const button = document.querySelector(`[data-sensitive-input="${inputId}"]`);
+        button.textContent = "Mostrar";
+        button.setAttribute("aria-pressed", "false");
+        button.setAttribute("aria-label", `Mostrar ${inputId === "ordPhone" ? "teléfono" : "nombre del cliente"}`);
+      }
+    }
+
+    function updateAiModels() {
+      const provider = document.getElementById("aiProvider").value;
+      const select = document.getElementById("aiModel");
+      select.replaceChildren(
+        ...AI_MODELS[provider].map((model) => {
+          const option = document.createElement("option");
+          option.value = model.id;
+          option.textContent = model.label;
+          return option;
+        })
+      );
+    }
+
+    function renderOrderAnalysis(orderId) {
+      const analyses = state.analysesByOrder[orderId];
+      state.lastShieldProposal = analyses?.shield || null;
+      state.lastSupplierData = analyses?.supplier || null;
+      state.lastCarriersData = analyses?.carriers || null;
+
+      if (!analyses?.active) {
+        document.getElementById("actionProposalBox").textContent =
+          "Pulsa una de las 3 acciones arriba para analizar la orden antes de enviarla a Dropi.";
+      } else if (analyses.active === "shield") {
+        renderShieldProposal(analyses.shield);
+      } else if (analyses.active === "supplier") {
+        renderSupplierProposal(analyses.supplier);
+      } else {
+        renderCarriersProposal(analyses.carriers);
+      }
+    }
+
+    function showCachedAnalysis(orderId, action) {
+      const analyses = state.analysesByOrder[orderId];
+      if (!analyses?.[action]) return false;
+      analyses.active = action;
+      renderOrderAnalysis(orderId);
+      return true;
+    }
+
+    function clearOrderAnalysis(orderId) {
+      delete state.analysesByOrder[orderId];
+      if (state.selectedOrderId === orderId) {
+        renderOrderAnalysis(orderId);
+      }
     }
 
     async function refreshAll() {
@@ -271,6 +373,7 @@
       const res = await apiFetch(`/api/orders/${encodeURIComponent(orderId)}`);
       state.selectedOrder = res.order;
       renderOrderPanel(state.selectedOrder);
+      renderOrderAnalysis(orderId);
       await loadOrders(state.selectedOrderId, selectOrder);
     }
 
@@ -290,6 +393,9 @@
     }
 
     window.appActions = {
+      updateAiModels,
+      toggleSensitiveField,
+
       switchTab(tab) {
         const isOrders = tab === "orders";
         document.getElementById("viewOrders").classList.toggle("hidden", !isOrders);
@@ -360,11 +466,13 @@
           body: JSON.stringify({
             customer_name: document.getElementById("ordCustomer").value,
             phone: document.getElementById("ordPhone").value,
+            state: document.getElementById("ordState").value,
             city: document.getElementById("ordCity").value,
             sku: document.getElementById("ordSku").value,
             quantity: parseInt(document.getElementById("ordQty").value || "1", 10),
           }),
         });
+        clearSensitiveFields();
         state.selectedOrderId = data.order.id;
         await refreshAll();
       },
@@ -373,12 +481,22 @@
 
       async runShield() {
         if (!state.selectedOrderId) return;
+        if (showCachedAnalysis(state.selectedOrderId, "shield")) return;
         await runWithLoading("btnRunShield", async () => {
           const data = await apiFetch(`/api/orders/${encodeURIComponent(state.selectedOrderId)}/shield`, {
             method: "POST",
-            body: JSON.stringify({ source: getSource(), provider: document.getElementById("aiProvider").value }),
+            body: JSON.stringify({
+              source: getSource(),
+              provider: document.getElementById("aiProvider").value,
+              model: document.getElementById("aiModel").value,
+            }),
           });
           state.lastShieldProposal = data.proposal;
+          state.analysesByOrder[state.selectedOrderId] = {
+            ...state.analysesByOrder[state.selectedOrderId],
+            active: "shield",
+            shield: data.proposal,
+          };
           renderShieldProposal(data.proposal);
         });
       },
@@ -390,17 +508,28 @@
           method: "POST",
           body: JSON.stringify({ action: "shield", payload: p }),
         });
+        clearOrderAnalysis(state.selectedOrderId);
         await refreshAll();
       },
 
       async runSupplier() {
         if (!state.selectedOrderId) return;
+        if (showCachedAnalysis(state.selectedOrderId, "supplier")) return;
         await runWithLoading("btnRunSupplier", async () => {
           const data = await apiFetch(`/api/orders/${encodeURIComponent(state.selectedOrderId)}/supplier-check`, {
             method: "POST",
-            body: JSON.stringify({ source: getSource(), provider: document.getElementById("aiProvider").value }),
+            body: JSON.stringify({
+              source: getSource(),
+              provider: document.getElementById("aiProvider").value,
+              model: document.getElementById("aiModel").value,
+            }),
           });
           state.lastSupplierData = data;
+          state.analysesByOrder[state.selectedOrderId] = {
+            ...state.analysesByOrder[state.selectedOrderId],
+            active: "supplier",
+            supplier: data,
+          };
           renderSupplierProposal(data);
         });
       },
@@ -420,14 +549,22 @@
             },
           }),
         });
+        clearOrderAnalysis(state.selectedOrderId);
         await refreshAll();
       },
 
       async acceptNewCost(livePrice) {
         await apiFetch(`/api/orders/${encodeURIComponent(state.selectedOrderId)}/apply`, {
           method: "POST",
-          body: JSON.stringify({ action: "accept_new_cost", payload: { live_price: livePrice, source: state.lastSupplierData.source } }),
+          body: JSON.stringify({
+            action: "accept_new_cost",
+            payload: {
+              live_price: livePrice,
+              source: state.lastSupplierData.source,
+            },
+          }),
         });
+        clearOrderAnalysis(state.selectedOrderId);
         await refreshAll();
       },
 
@@ -436,17 +573,24 @@
           method: "POST",
           body: JSON.stringify({ action: "update_sale_price", payload: { sale_price: newPrice, source: state.lastSupplierData.source } }),
         });
+        clearOrderAnalysis(state.selectedOrderId);
         await refreshAll();
       },
 
       async runCarriers() {
         if (!state.selectedOrderId) return;
+        if (showCachedAnalysis(state.selectedOrderId, "carriers")) return;
         await runWithLoading("btnRunCarriers", async () => {
           const data = await apiFetch(`/api/orders/${encodeURIComponent(state.selectedOrderId)}/carriers`, {
             method: "POST",
             body: JSON.stringify({ source: getSource() }),
           });
           state.lastCarriersData = data;
+          state.analysesByOrder[state.selectedOrderId] = {
+            ...state.analysesByOrder[state.selectedOrderId],
+            active: "carriers",
+            carriers: data,
+          };
           renderCarriersProposal(data);
         });
       },
@@ -458,6 +602,7 @@
           method: "POST",
           body: JSON.stringify({ action: "carrier", payload: { ...c, source: state.lastCarriersData.source } }),
         });
+        clearOrderAnalysis(state.selectedOrderId);
         await refreshAll();
       },
 
@@ -465,6 +610,7 @@
         if (!state.selectedOrderId) return;
         try {
           await apiFetch(`/api/orders/${encodeURIComponent(state.selectedOrderId)}/undo`, { method: "POST" });
+          clearOrderAnalysis(state.selectedOrderId);
           await refreshAll();
         } catch (err) {
           alert(err.message);
@@ -517,10 +663,13 @@
         await apiFetch("/api/demo/reset", { method: "POST" });
         state.selectedOrderId = null;
         state.selectedOrder = null;
+        state.analysesByOrder = {};
         renderOrderPanel(null);
         await refreshAll();
       },
     };
+
+    updateAiModels();
 
     // Inicialización
     (async () => {

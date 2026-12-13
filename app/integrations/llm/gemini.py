@@ -11,7 +11,7 @@ from app.integrations.llm.base import LLMClient, PROMPT_INJECTION_GUARD, extract
 class GeminiLLMClient(LLMClient):
     """Cliente Gemini usando google-genai."""
 
-    def __init__(self, api_key: str, model: str = "gemini-2.5-flash"):
+    def __init__(self, api_key: str, model: str = "gemini-4-hydrogen"):
         self.client = genai.Client(api_key=api_key)
         self.model = model
 

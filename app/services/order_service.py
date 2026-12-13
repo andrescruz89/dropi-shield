@@ -1,6 +1,7 @@
 """Servicio de ciclo de vida de órdenes entrantes, borrador, bitácora y creación (RF-2, RF-7, RF-8)."""
 
 import random
+from dataclasses import dataclass
 from typing import Any
 from uuid import uuid4
 
@@ -11,12 +12,23 @@ from app.domain.order_draft import (
     apply_shield_result,
     apply_supplier_cost_sync,
     apply_supplier_substitute,
+    recompute_order_profitability,
     undo_last_change,
 )
 from app.domain.profitability import calculate_profitability
 from app.integrations.dropi_gateway import DropiGateway
-from app.services.catalog_service import apply_catalog_substitution, get_store_product, list_store_products
+from app.services.catalog_service import get_store_product, list_store_products
 from app.services.stores import orders_store, settings_store
+
+
+@dataclass
+class SupplierFlowOrder:
+    persisted_snapshot: IncomingOrder
+    current: IncomingOrder
+
+
+_supplier_flow_orders: dict[str, SupplierFlowOrder] = {}
+_SUPPLIER_CHANGE_TYPES = {"SUPPLIER_COST_SYNC", "SUPPLIER_SUBSTITUTE"}
 
 
 RANDOM_CUSTOMERS = [
@@ -37,10 +49,24 @@ def save_settings(settings: StoreSettings) -> StoreSettings:
 
 def list_orders() -> list[IncomingOrder]:
     data = orders_store.read()
-    return [IncomingOrder.model_validate(o) for o in data.get("orders", [])]
+    orders = [IncomingOrder.model_validate(o) for o in data.get("orders", [])]
+    persisted_ids = {order.id for order in orders}
+    for index, order in enumerate(orders):
+        state = _supplier_flow_orders.get(order.id)
+        if state:
+            orders[index] = state.current.model_copy(deep=True)
+    orders.extend(
+        state.current.model_copy(deep=True)
+        for order_id, state in _supplier_flow_orders.items()
+        if order_id not in persisted_ids
+    )
+    return orders
 
 
 def get_order(order_id: str) -> IncomingOrder | None:
+    state = _supplier_flow_orders.get(order_id)
+    if state:
+        return state.current.model_copy(deep=True)
     for o in list_orders():
         if o.id == order_id:
             return o
@@ -52,17 +78,61 @@ def _save_orders(orders: list[IncomingOrder]) -> None:
 
 
 def upsert_order(order: IncomingOrder) -> IncomingOrder:
-    orders = list_orders()
+    state = _supplier_flow_orders.get(order.id)
+    persisted_order = order
+    if state:
+        state.current = order.model_copy(deep=True)
+        persisted_order = order.model_copy(deep=True)
+        baseline_draft = state.persisted_snapshot.draft
+        persisted_order.draft.sku = baseline_draft.sku
+        persisted_order.draft.product_name = baseline_draft.product_name
+        persisted_order.draft.dropi_product_id = baseline_draft.dropi_product_id
+        persisted_order.draft.variation_id = baseline_draft.variation_id
+        persisted_order.draft.unit_supplier_cost = baseline_draft.unit_supplier_cost
+        persisted_change_ids = {
+            entry.entry_id for entry in state.persisted_snapshot.changelog
+        }
+        persisted_order.changelog = [
+            entry
+            for entry in persisted_order.changelog
+            if entry.entry_id in persisted_change_ids
+            or entry.change_type not in _SUPPLIER_CHANGE_TYPES
+        ]
+        recompute_order_profitability(persisted_order, load_settings())
+
+    orders_data = orders_store.read()
+    orders = [
+        IncomingOrder.model_validate(item)
+        for item in orders_data.get("orders", [])
+    ]
     replaced = False
+    has_changes = True
     for idx, existing in enumerate(orders):
         if existing.id == order.id:
-            orders[idx] = order
+            if existing.model_dump(mode="json") == persisted_order.model_dump(mode="json"):
+                has_changes = False
+            else:
+                orders[idx] = persisted_order
             replaced = True
             break
     if not replaced:
-        orders.insert(0, order)
-    _save_orders(orders)
+        orders.insert(0, persisted_order)
+    if has_changes:
+        _save_orders(orders)
     return order
+
+
+def clear_supplier_flow_orders() -> None:
+    _supplier_flow_orders.clear()
+
+
+def _begin_supplier_flow(order: IncomingOrder) -> None:
+    if order.id not in _supplier_flow_orders:
+        snapshot = order.model_copy(deep=True)
+        _supplier_flow_orders[order.id] = SupplierFlowOrder(
+            persisted_snapshot=snapshot,
+            current=snapshot.model_copy(deep=True),
+        )
 
 
 def create_incoming_order(
@@ -131,7 +201,7 @@ def create_preset_order(preset: str) -> IncomingOrder:
             phone="0991234567",
             city="Guayaquil",
             state="GUAYAS",
-            sku="SKU-FUN-03",
+            sku="SKU-BOL-01",
             quantity=1,
             scenario_tag="Escenario 1: Orden normal",
         )
@@ -139,9 +209,9 @@ def create_preset_order(preset: str) -> IncomingOrder:
         return create_incoming_order(
             customer_name="Camila Paredes",
             phone="0984512309",
-            city="Guayaquil",
-            state="GUAYAS",
-            sku="SKU-DEP-01",
+            city="Muey",
+            state="Santa Elena",
+            sku="SKU-DEP-02",
             quantity=1,
             scenario_tag="Escenario 2: Proveedor subió el precio",
         )
@@ -151,7 +221,7 @@ def create_preset_order(preset: str) -> IncomingOrder:
             phone="0990009999",
             city="Quito",
             state="PICHINCHA",
-            sku="SKU-AUD-04",
+            sku="SKU-BOX-04",
             quantity=1,
             scenario_tag="Escenario 3: Comprador de riesgo alto",
         )
@@ -161,7 +231,7 @@ def create_preset_order(preset: str) -> IncomingOrder:
             phone="0993322110",
             city="Guayaquil",
             state="GUAYAS",
-            sku="SKU-REL-05",
+            sku="SKU-ALM-03",
             quantity=1,
             scenario_tag="Escenario 4: Flete barato vs. entrega segura",
         )
@@ -171,9 +241,9 @@ def create_preset_order(preset: str) -> IncomingOrder:
             phone="0981122334",
             city="Quito",
             state="PICHINCHA",
-            sku="SKU-LED-07",
+            sku="SKU-ALM-03",
             quantity=1,
-            unit_sale_price_override=11.50,
+            unit_sale_price_override=20.00,
             scenario_tag="Escenario 5: Margen por debajo del mínimo",
         )
 
@@ -214,6 +284,7 @@ def apply_proposal_to_order(order_id: str, action: str, payload: dict[str, Any])
             settings=settings,
         )
     elif action == "substitute":
+        _begin_supplier_flow(order)
         new_id = int(payload["dropi_product_id"])
         new_cost = float(payload["supplier_price"])
         new_name = str(payload["name"])
@@ -231,15 +302,8 @@ def apply_proposal_to_order(order_id: str, action: str, payload: dict[str, Any])
             source=source,
             settings=settings,
         )
-        # RF-4.5: actualiza dropi_product_id y supplier_cost en products.json
-        apply_catalog_substitution(
-            sku=order.draft.sku,
-            new_dropi_id=new_id,
-            new_cost=new_cost,
-            motivo=f"Sustitución desde orden {order.id}: {reason}",
-            new_variation_id=new_var,
-        )
     elif action == "accept_new_cost":
+        _begin_supplier_flow(order)
         live_price = float(payload["live_price"])
         apply_supplier_cost_sync(
             order=order,

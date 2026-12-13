@@ -25,13 +25,15 @@ Abre `http://localhost:8000` en tu navegador.
 
 - `DRY_RUN=true` (por defecto): bloquea cualquier escritura real en `create_order` de Dropi.
 - `DEMO_ENABLED=true`: habilita `/api/demo/reset` y datos iniciales de demostración.
-- `GEMINI_API_KEY` / `ANTHROPIC_API_KEY`: opcionales (también pueden ingresarse en memoria desde la UI). Si no se configuran, el sistema usa respaldo determinista sin fallar.
+- `GEMINI_API_KEY` / `ANTHROPIC_API_KEY`: opcionales (también pueden ingresarse en memoria desde la UI). Sin una clave, el sistema usa reglas deterministas. Si una llamada configurada a Gemini/Claude falla, la ruta devuelve el error en vez de ocultarlo.
+- Dropi MCP obtiene los perfiles, productos, cotizaciones, ciudades y órdenes. Con una API key configurada, Gemini/Claude evalúa la evidencia de Dropi y emite el veredicto del Escudo; sin IA disponible se indica que se usó el respaldo por reglas. Los cálculos financieros siguen siendo deterministas.
 
 ## Datos reales vs. simulados
 
-- **Modo `REAL_MCP`:** consulta en vivo `https://mcp.dropi.co/mcp` vía OAuth (`dropi_tokens.json`). Los hallazgos verificados del MCP están en `docs/mcp_findings.md`.
+- **Modo `REAL_MCP`:** consulta en vivo `https://mcp.dropi.co/mcp` vía OAuth (`dropi_tokens.json`). Las ciudades se resuelven con `search_cities` (sin sustituir errores del MCP por datos locales). Los hallazgos verificados del MCP están en `docs/mcp_findings.md`.
 - **Modo `SIMULATED`:** respaldo sin conexión claramente rotulado `SIMULADO` en la UI y bitácora.
-- **Datos sembrados de demo:** en `data/products.json`, `SKU-DEP-01` (*Depiladora Femenina 4 N 1*) y `SKU-LAM-02` (*Lámpara de emergencia sander*) tienen su `supplier_cost` inicial sembrado por debajo del precio real de Dropi para demostrar la detección de aumento de costo y sustitución real.
+- **Catálogo de demo:** `data/products.json` contiene los cuatro productos seleccionados desde Dropi MCP. En modo `SIMULATED`, la depiladora muestra un aumento de precio y un sustituto de título idéntico para probar el flujo sin enviar cambios a Dropi.
+- **Revisión de proveedor:** consultar el precio no modifica los JSON. Al aceptar un costo o sustituto, el cambio se conserva solo en memoria para esa orden durante la sesión; se descarta al reiniciar el servidor. Otros cambios de la orden siguen su persistencia habitual.
 
 ## Preparación para plugin de tienda (§6.4)
 
