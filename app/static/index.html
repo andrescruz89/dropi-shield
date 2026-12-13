@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dropi Store Copilot | Protege tu margen COD</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans">
+
+  <!-- HEADER -->
+  <header class="border-b border-slate-800 bg-slate-900/90 backdrop-blur sticky top-0 z-20">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h1 class="text-lg font-bold tracking-tight text-white flex items-center gap-2">
+          🛡️ Dropi Store Copilot
+          <span class="text-[11px] px-2 py-0.5 rounded-full bg-orange-500/15 border border-orange-500/30 text-orange-300 font-medium">COD Ecuador</span>
+        </h1>
+        <p class="text-xs text-slate-400">Administro mi tienda con productos de Dropi y este copiloto protege mi margen en cada orden</p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5">
+        <div class="flex items-center gap-1.5 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1">
+          <span class="text-[11px] text-slate-400">Fuente:</span>
+          <select id="globalSource" class="bg-transparent text-xs font-semibold text-white focus:outline-none">
+            <option value="REAL_MCP">MCP EN VIVO</option>
+            <option value="SIMULATED">SIMULADO (respaldo)</option>
+          </select>
+        </div>
+
+        <span id="dryRunBadge" class="text-xs px-3 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 font-medium">
+          🔒 DRY_RUN Activo
+        </span>
+
+        <button onclick="window.appActions.checkMcp()" id="btnMcp"
+          class="text-xs px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 transition flex items-center gap-2">
+          <span id="mcpDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+          <span id="mcpText">Verificar Dropi MCP</span>
+        </button>
+
+        <button onclick="window.appActions.resetDemo()"
+          class="text-xs px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-900/50 border border-slate-700 text-slate-300 transition">
+          🔄 Restablecer demo
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 py-5 space-y-5">
+
+    <!-- CONFIGURACIÓN IA EN MEMORIA -->
+    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div class="text-xs text-slate-300 font-semibold">⚙️ Motor IA opcional (similitud de sustitutos y mensajes; el cálculo de dinero siempre es determinista)</div>
+        <span id="keyStatusBadge" class="text-[11px] px-2.5 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700">Sin API Key en sesión (usa respaldo determinista)</span>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-end">
+        <div class="md:col-span-3">
+          <select id="aiProvider" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white">
+            <option value="gemini">Google Gemini</option>
+            <option value="anthropic">Anthropic (Claude)</option>
+          </select>
+        </div>
+        <div class="md:col-span-3">
+          <input type="text" id="aiModel" placeholder="Modelo (opcional, ej. gemini-2.5-flash)"
+            class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white" />
+        </div>
+        <div class="md:col-span-4">
+          <input type="password" id="aiKey" placeholder="API Key (solo en memoria)"
+            class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white" />
+        </div>
+        <div class="md:col-span-2">
+          <button onclick="window.appActions.saveAiKey()" class="w-full bg-orange-600 hover:bg-orange-500 text-white font-semibold text-xs py-1.5 px-3 rounded-lg transition">
+            Guardar Key
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- NAVEGACIÓN -->
+    <nav class="flex gap-2 border-b border-slate-800">
+      <button id="tabBtnOrders" onclick="window.appActions.switchTab('orders')"
+        class="px-4 py-2 text-sm font-semibold border-b-2 border-orange-500 text-white">
+        📥 Órdenes y Copiloto
+      </button>
+      <button id="tabBtnCatalog" onclick="window.appActions.switchTab('catalog')"
+        class="px-4 py-2 text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-white">
+        🛍️ Mi Catálogo
+      </button>
+    </nav>
+
+    <!-- VISTA 1: ÓRDENES Y COPILOTO -->
+    <section id="viewOrders" class="space-y-5">
+      <!-- Simulador de orden entrante -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-sm font-semibold text-white">Simulador de Orden Entrante</h2>
+          <div class="flex flex-wrap gap-1.5">
+            <button onclick="window.appActions.createPreset('normal')" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200">1. Orden normal</button>
+            <button onclick="window.appActions.createPreset('price_increased')" class="text-[11px] px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 font-medium">2. Proveedor subió precio</button>
+            <button onclick="window.appActions.createPreset('high_risk')" class="text-[11px] px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300">3. Comprador riesgo alto</button>
+            <button onclick="window.appActions.createPreset('carrier_tradeoff')" class="text-[11px] px-2.5 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 text-sky-300">4. Flete vs. entrega</button>
+            <button onclick="window.appActions.createPreset('low_margin')" class="text-[11px] px-2.5 py-1 rounded-lg bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/30 text-purple-300">5. Margen bajo mínimo</button>
+            <button onclick="window.appActions.createPreset('random')" class="text-[11px] px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-semibold">🎲 Orden aleatoria</button>
+          </div>
+        </div>
+
+        <form onsubmit="window.appActions.createManualOrder(event)" class="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-end">
+          <div class="md:col-span-3">
+            <label class="block text-[11px] text-slate-400 mb-1">Cliente</label>
+            <input id="ordCustomer" required placeholder="Nombre y apellido" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+          </div>
+          <div class="md:col-span-2">
+            <label class="block text-[11px] text-slate-400 mb-1">Teléfono</label>
+            <input id="ordPhone" required placeholder="0991234567" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+          </div>
+          <div class="md:col-span-2">
+            <label class="block text-[11px] text-slate-400 mb-1">Ciudad</label>
+            <input id="ordCity" required value="Guayaquil" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+          </div>
+          <div class="md:col-span-3">
+            <label class="block text-[11px] text-slate-400 mb-1">Producto del catálogo</label>
+            <select id="ordSku" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white"></select>
+          </div>
+          <div class="md:col-span-1">
+            <label class="block text-[11px] text-slate-400 mb-1">Cant.</label>
+            <input id="ordQty" type="number" min="1" value="1" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+          </div>
+          <div class="md:col-span-1">
+            <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold py-1.5 px-2 rounded-lg">+ Crear</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Bandeja + Panel de Orden -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <aside class="lg:col-span-3 bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Bandeja de Órdenes</h3>
+          <div id="ordersList" class="space-y-2 max-h-[650px] overflow-y-auto pr-1"></div>
+        </aside>
+
+        <div class="lg:col-span-9 bg-slate-900 border border-slate-800 rounded-2xl p-5">
+          <div id="orderPanelEmpty" class="py-16 text-center text-slate-400 text-sm">
+            Selecciona una orden de la bandeja o crea una nueva arriba para revisarla con el copiloto.
+          </div>
+
+          <div id="orderPanelContent" class="hidden space-y-4">
+            <div id="panelOrderHeader" class="border-b border-slate-800 pb-3"></div>
+
+            <div class="grid grid-cols-1 xl:grid-cols-12 gap-4">
+              <div id="panelOrderMeta" class="xl:col-span-3 bg-slate-950/60 border border-slate-800 rounded-xl p-3.5"></div>
+
+              <div class="xl:col-span-5 space-y-3">
+                <div class="grid grid-cols-3 gap-2">
+                  <button id="btnRunShield" onclick="window.appActions.runShield()"
+                    class="py-2.5 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-white transition">
+                    🛡️ Escudo
+                  </button>
+                  <button id="btnRunSupplier" onclick="window.appActions.runSupplier()"
+                    class="py-2.5 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-white transition">
+                    🏷️ Revisar proveedor
+                  </button>
+                  <button id="btnRunCarriers" onclick="window.appActions.runCarriers()"
+                    class="py-2.5 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-white transition">
+                    🚚 Transportadora
+                  </button>
+                </div>
+
+                <div id="actionProposalBox" class="text-xs text-slate-400">
+                  Pulsa una de las 3 acciones arriba para analizar la orden antes de enviarla a Dropi.
+                </div>
+              </div>
+
+              <div class="xl:col-span-4 space-y-3">
+                <div id="panelProfitability" class="bg-slate-950/60 border border-slate-800 rounded-xl p-3.5"></div>
+                <div id="panelChangelog" class="bg-slate-950/60 border border-slate-800 rounded-xl p-3.5"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISTA 2: CATÁLOGO -->
+    <section id="viewCatalog" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold text-white">Catálogo de Mi Tienda</h2>
+          <p class="text-xs text-slate-400">Compara el costo de proveedor configurado contra el precio vigente en Dropi.</p>
+        </div>
+        <button id="btnRefreshCatalog" onclick="window.appActions.refreshCatalog()"
+          class="text-xs px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-semibold transition">
+          🔄 Refrescar desde Dropi
+        </button>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-slate-800 text-[11px] uppercase text-slate-400">
+              <th class="py-2.5 px-3">Producto</th>
+              <th class="py-2.5 px-3">ID Dropi</th>
+              <th class="py-2.5 px-3">Costo configurado</th>
+              <th class="py-2.5 px-3">Precio Dropi hoy</th>
+              <th class="py-2.5 px-3">Venta COD</th>
+              <th class="py-2.5 px-3">Margen bruto</th>
+              <th class="py-2.5 px-3">Estado</th>
+            </tr>
+          </thead>
+          <tbody id="catalogTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL CREAR ORDEN EN DROPI -->
+  <div id="createOrderModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-2xl w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 class="text-base font-bold text-white">Confirmar Creación de Orden en Dropi</h3>
+        <button onclick="window.appActions.closeCreateModal()" class="text-slate-400 hover:text-white text-sm">✕</button>
+      </div>
+      <div id="modalBody" class="space-y-3 text-xs"></div>
+      <div class="flex justify-end gap-2 pt-2 border-t border-slate-800">
+        <button onclick="window.appActions.closeCreateModal()" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200">Cancelar</button>
+        <button id="btnConfirmCreateOrder" onclick="window.appActions.confirmCreateOrder()" class="px-4 py-2 rounded-lg bg-orange-600 hover:bg-orange-500 text-xs font-semibold text-white">Confirmar y Crear</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { apiFetch, esc, money } from "/static/js/api.js";
+    import { loadCatalog } from "/static/js/catalog.js";
+    import { loadOrders } from "/static/js/orders.js";
+    import {
+      renderCarriersProposal,
+      renderOrderPanel,
+      renderShieldProposal,
+      renderSupplierProposal,
+    } from "/static/js/order_panel.js";
+
+    const state = {
+      products: [],
+      orders: [],
+      selectedOrderId: null,
+      selectedOrder: null,
+      lastShieldProposal: null,
+      lastSupplierData: null,
+      lastCarriersData: null,
+      dryRunGlobal: true,
+    };
+
+    function getSource() {
+      return document.getElementById("globalSource").value;
+    }
+
+    async function refreshAll() {
+      state.products = await loadCatalog();
+      const skuSel = document.getElementById("ordSku");
+      skuSel.innerHTML = state.products
+        .map((p) => `<option value="${esc(p.sku)}">${esc(p.name)} (${money(p.sale_price)})</option>`)
+        .join("");
+      state.orders = await loadOrders(state.selectedOrderId, selectOrder);
+      if (state.selectedOrderId) {
+        await selectOrder(state.selectedOrderId);
+      }
+    }
+
+    async function selectOrder(orderId) {
+      state.selectedOrderId = orderId;
+      const res = await apiFetch(`/api/orders/${encodeURIComponent(orderId)}`);
+      state.selectedOrder = res.order;
+      renderOrderPanel(state.selectedOrder);
+      await loadOrders(state.selectedOrderId, selectOrder);
+    }
+
+    async function runWithLoading(btnId, fn) {
+      const btn = document.getElementById(btnId);
+      const prev = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = "⏳...";
+      try {
+        await fn();
+      } catch (err) {
+        alert(err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = prev;
+      }
+    }
+
+    window.appActions = {
+      switchTab(tab) {
+        const isOrders = tab === "orders";
+        document.getElementById("viewOrders").classList.toggle("hidden", !isOrders);
+        document.getElementById("viewCatalog").classList.toggle("hidden", isOrders);
+        document.getElementById("tabBtnOrders").className = `px-4 py-2 text-sm font-semibold border-b-2 ${isOrders ? "border-orange-500 text-white" : "border-transparent text-slate-400 hover:text-white"}`;
+        document.getElementById("tabBtnCatalog").className = `px-4 py-2 text-sm font-semibold border-b-2 ${!isOrders ? "border-orange-500 text-white" : "border-transparent text-slate-400 hover:text-white"}`;
+      },
+
+      async checkMcp() {
+        const dot = document.getElementById("mcpDot");
+        const txt = document.getElementById("mcpText");
+        dot.className = "w-2 h-2 rounded-full bg-amber-400 animate-pulse";
+        txt.textContent = "Conectando...";
+        try {
+          const data = await apiFetch("/api/tools");
+          dot.className = "w-2 h-2 rounded-full bg-emerald-400";
+          txt.textContent = `MCP Conectado (${data.tools.length} tools)`;
+        } catch (err) {
+          dot.className = "w-2 h-2 rounded-full bg-rose-500";
+          txt.textContent = "MCP Desconectado";
+          alert(err.message);
+        }
+      },
+
+      async saveAiKey() {
+        try {
+          await apiFetch("/api/config", {
+            method: "POST",
+            body: JSON.stringify({
+              provider: document.getElementById("aiProvider").value,
+              model: document.getElementById("aiModel").value,
+              api_key: document.getElementById("aiKey").value,
+            }),
+          });
+          document.getElementById("keyStatusBadge").textContent = "API Key activa en sesión";
+          document.getElementById("keyStatusBadge").className = "text-[11px] px-2.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30";
+        } catch (err) {
+          alert(err.message);
+        }
+      },
+
+      async refreshCatalog() {
+        await runWithLoading("btnRefreshCatalog", async () => {
+          await apiFetch("/api/products/refresh", { method: "POST", body: JSON.stringify({ source: getSource() }) });
+          state.products = await loadCatalog();
+        });
+      },
+
+      async saveProductCost(sku) {
+        const val = parseFloat(document.getElementById(`costInput-${sku}`).value);
+        await apiFetch(`/api/products/${encodeURIComponent(sku)}`, {
+          method: "PATCH",
+          body: JSON.stringify({ supplier_cost: val }),
+        });
+        state.products = await loadCatalog();
+      },
+
+      async createPreset(preset) {
+        const data = await apiFetch("/api/orders", { method: "POST", body: JSON.stringify({ preset }) });
+        state.selectedOrderId = data.order.id;
+        await refreshAll();
+      },
+
+      async createManualOrder(e) {
+        e.preventDefault();
+        const data = await apiFetch("/api/orders", {
+          method: "POST",
+          body: JSON.stringify({
+            customer_name: document.getElementById("ordCustomer").value,
+            phone: document.getElementById("ordPhone").value,
+            city: document.getElementById("ordCity").value,
+            sku: document.getElementById("ordSku").value,
+            quantity: parseInt(document.getElementById("ordQty").value || "1", 10),
+          }),
+        });
+        state.selectedOrderId = data.order.id;
+        await refreshAll();
+      },
+
+      selectOrder,
+
+      async runShield() {
+        if (!state.selectedOrderId) return;
+        await runWithLoading("btnRunShield", async () => {
+          const data = await apiFetch(`/api/orders/${encodeURIComponent(state.selectedOrderId)}/shield`, {
+            method: "POST",
+            body: JSON.stringify({ source: getSource(), provider: document.getElementById("aiProvider").value }),
+          });
+          state.lastShieldProposal = data.proposal;
+          renderShieldProposal(data.proposal);
+        });
+      },
+
+      async applyShield() {
+        const p = state.lastShieldProposal;
+        if (!p) return;
+        await apiFetch(`/api/orders/${encodeURIComponent(state.selectedOrderId)}/apply`, {
+          method: "POST",
+          body: JSON.stringify({ action: "shield", payload: p }),
+        });
+        await refreshAll();
+      },
+
+      async runSupplier() {
+        if (!state.selectedOrderId) return;
+        await runWithLoading("btnRunSupplier", async () => {
+          const data = await apiFetch(`/api/orders/${encodeURIComponent(state.selectedOrderId)}/supplier-check`, {
+            method: "POST",
+            body: JSON.stringify({ source: getSource(), provider: document.getElementById("aiProvider").value }),
+          });
+          state.lastSupplierData = data;
+          renderSupplierProposal(data);
+        });
+      },
+
+      async applySubstitute(idx) {
+        const sub = state.lastSupplierData?.substitutes?.[idx];
+        if (!sub) return;
+        await apiFetch(`/api/orders/${encodeURIComponent(state.selectedOrderId)}/apply`, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "substitute",
+            payload: {
+              ...sub,
+              live_price_old: state.lastSupplierData.price_check.live_price,
+              reason: sub.similarity_reason,
+              source: state.lastSupplierData.source,
+            },
+          }),
+        });
+        await refreshAll();
+      },
+
+      async acceptNewCost(livePrice) {
+        await apiFetch(`/api/orders/${encodeURIComponent(state.selectedOrderId)}/apply`, {
+          method: "POST",
+          body: JSON.stringify({ action: "accept_new_cost", payload: { live_price: livePrice, source: state.lastSupplierData.source } }),
+        });
+        await refreshAll();
+      },
+
+      async updateSalePrice(newPrice) {
+        await apiFetch(`/api/orders/${encodeURIComponent(state.selectedOrderId)}/apply`, {
+          method: "POST",
+          body: JSON.stringify({ action: "update_sale_price", payload: { sale_price: newPrice, source: state.lastSupplierData.source } }),
+        });
+        await refreshAll();
+      },
+
+      async runCarriers() {
+        if (!state.selectedOrderId) return;
+        await runWithLoading("btnRunCarriers", async () => {
+          const data = await apiFetch(`/api/orders/${encodeURIComponent(state.selectedOrderId)}/carriers`, {
+            method: "POST",
+            body: JSON.stringify({ source: getSource() }),
+          });
+          state.lastCarriersData = data;
+          renderCarriersProposal(data);
+        });
+      },
+
+      async applyCarrier(idx) {
+        const c = state.lastCarriersData?.carriers?.[idx];
+        if (!c) return;
+        await apiFetch(`/api/orders/${encodeURIComponent(state.selectedOrderId)}/apply`, {
+          method: "POST",
+          body: JSON.stringify({ action: "carrier", payload: { ...c, source: state.lastCarriersData.source } }),
+        });
+        await refreshAll();
+      },
+
+      async undoLastChange() {
+        if (!state.selectedOrderId) return;
+        try {
+          await apiFetch(`/api/orders/${encodeURIComponent(state.selectedOrderId)}/undo`, { method: "POST" });
+          await refreshAll();
+        } catch (err) {
+          alert(err.message);
+        }
+      },
+
+      openCreateModal() {
+        const o = state.selectedOrder;
+        if (!o) return;
+        const needsShieldAck = o.status === "EN_REVISION";
+        document.getElementById("modalBody").innerHTML = `
+          <div class="p-3 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-200">
+            ${state.dryRunGlobal ? "🔒 <b>Modo DRY_RUN activo:</b> Simulación segura, no se creará una orden real en Dropi." : "⚠️ <b>Modo REAL:</b> Se creará una orden real en Dropi."}
+          </div>
+          ${needsShieldAck ? `<label class="flex items-center gap-2 text-rose-300"><input type="checkbox" id="chkIgnoreShield" /> Confirmo ignorar la advertencia de retención del Escudo.</label>` : ""}
+          <label class="flex items-center gap-2 text-slate-200"><input type="checkbox" id="chkHumanConfirm" ${state.dryRunGlobal ? "checked" : ""} /> Apruebo crear esta orden con utilidad esperada de <b>${money(o.current_profitability?.expected_profit)}</b>.</label>
+          <div>
+            <div class="text-slate-400 mb-1">Payload exacto para <code>create_order</code>:</div>
+            <pre class="bg-slate-950 border border-slate-800 rounded-lg p-3 overflow-x-auto text-[11px] text-emerald-300">${esc(JSON.stringify(o.create_payload_preview, null, 2))}</pre>
+          </div>`;
+        document.getElementById("createOrderModal").classList.remove("hidden");
+      },
+
+      closeCreateModal() {
+        document.getElementById("createOrderModal").classList.add("hidden");
+      },
+
+      async confirmCreateOrder() {
+        const humanConfirmed = document.getElementById("chkHumanConfirm")?.checked ?? false;
+        const ignoreShield = document.getElementById("chkIgnoreShield")?.checked ?? false;
+        try {
+          const res = await apiFetch(`/api/orders/${encodeURIComponent(state.selectedOrderId)}/create`, {
+            method: "POST",
+            body: JSON.stringify({
+              source: getSource(),
+              dry_run: state.dryRunGlobal,
+              human_confirmed: humanConfirmed,
+              ignore_shield_warning: ignoreShield,
+            }),
+          });
+          this.closeCreateModal();
+          alert(`Orden creada (${res.dropi_result.status}): ${res.dropi_result.order_id}`);
+          await refreshAll();
+        } catch (err) {
+          alert(err.message);
+        }
+      },
+
+      async resetDemo() {
+        await apiFetch("/api/demo/reset", { method: "POST" });
+        state.selectedOrderId = null;
+        state.selectedOrder = null;
+        renderOrderPanel(null);
+        await refreshAll();
+      },
+    };
+
+    // Inicialización
+    (async () => {
+      const health = await apiFetch("/api/health");
+      state.dryRunGlobal = health.dry_run;
+      await refreshAll();
+    })();
+  </script>
+</body>
+</html>

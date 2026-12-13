@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "ai_provider": "gemini",
+  "ai_model": "",
+  "base_return_rate": 0.2,
+  "return_freight_factor": 1.0,
+  "platform_fee": 0.0,
+  "cpa_target": 2.0,
+  "min_profit_usd": 2.0,
+  "similarity_threshold": 0.55,
+  "min_carrier_samples": 5,
+  "carrier_prior_rate": 0.8,
+  "carrier_prior_weight": 10.0,
+  "default_shipping_cost": 4.5
+}

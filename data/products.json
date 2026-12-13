@@ -1,0 +1,166 @@
+{
+  "schema_version": 1,
+  "products": [
+    {
+      "sku": "SKU-DEP-01",
+      "name": "Depiladora Femenina 4 N 1",
+      "image_url": "https://d39ru7awumhhs2.cloudfront.net/ecuador/products/121240/1770349320Imagen%20de%20portada%20novashop%20(43).png",
+      "sale_price": 19.9,
+      "dropi_product_id": 121240,
+      "variation_id": null,
+      "supplier_cost": 4.5,
+      "dropi_live_price": null,
+      "dropi_live_stock": null,
+      "last_checked_at": null,
+      "category": "Belleza",
+      "status": "ACTIVE",
+      "dropi_id_history": [
+        {
+          "id": 121240,
+          "costo": 4.5,
+          "desde": "2026-12-13T17:14:03.863310+00:00",
+          "hasta": null,
+          "motivo": "Configuración inicial de tienda (costo sembrado para demo)"
+        }
+      ]
+    },
+    {
+      "sku": "SKU-LAM-02",
+      "name": "Lámpara de emergencia sander",
+      "image_url": "https://d39ru7awumhhs2.cloudfront.net/ecuador/products/103126/1750131734Imagen4.jpg",
+      "sale_price": 29.9,
+      "dropi_product_id": 103126,
+      "variation_id": null,
+      "supplier_cost": 12.5,
+      "dropi_live_price": null,
+      "dropi_live_stock": null,
+      "last_checked_at": null,
+      "category": "Hogar",
+      "status": "ACTIVE",
+      "dropi_id_history": [
+        {
+          "id": 103126,
+          "costo": 12.5,
+          "desde": "2026-12-13T17:14:03.863310+00:00",
+          "hasta": null,
+          "motivo": "Configuración inicial de tienda (costo sembrado para demo)"
+        }
+      ]
+    },
+    {
+      "sku": "SKU-FUN-03",
+      "name": "Stitch Funko 45cm",
+      "image_url": "https://d39ru7awumhhs2.cloudfront.net/ecuador/products/6572/1706908484Captura%20de%20Pantalla%202024-02-02%20a%20la(s)%2021.10.58.png",
+      "sale_price": 24.9,
+      "dropi_product_id": 6572,
+      "variation_id": null,
+      "supplier_cost": 11.0,
+      "dropi_live_price": null,
+      "dropi_live_stock": null,
+      "last_checked_at": null,
+      "category": "Jugueteria",
+      "status": "ACTIVE",
+      "dropi_id_history": [
+        {
+          "id": 6572,
+          "costo": 11.0,
+          "desde": "2026-12-13T17:14:03.863310+00:00",
+          "hasta": null,
+          "motivo": "Catálogo inicial"
+        }
+      ]
+    },
+    {
+      "sku": "SKU-AUD-04",
+      "name": "AUDÍFONOS INALÁMBRICOS SONY SN-09",
+      "image_url": "https://d39ru7awumhhs2.cloudfront.net/ecuador/products/155279/1782169328WhatsApp%20Image%202026-06-20%20at%2011.15.37%20AM%20(2).jpeg",
+      "sale_price": 29.9,
+      "dropi_product_id": 155279,
+      "variation_id": null,
+      "supplier_cost": 14.0,
+      "dropi_live_price": null,
+      "dropi_live_stock": null,
+      "last_checked_at": null,
+      "category": "Tecnologia",
+      "status": "ACTIVE",
+      "dropi_id_history": [
+        {
+          "id": 155279,
+          "costo": 14.0,
+          "desde": "2026-12-13T17:14:03.863310+00:00",
+          "hasta": null,
+          "motivo": "Catálogo inicial"
+        }
+      ]
+    },
+    {
+      "sku": "SKU-REL-05",
+      "name": "CASIO GSHOCK NEGRO MATE",
+      "image_url": "https://d39ru7awumhhs2.cloudfront.net/ecuador/products/107191/17689247801753739496Diseño%20sin%20título%20(4).png",
+      "sale_price": 25.0,
+      "dropi_product_id": 107191,
+      "variation_id": null,
+      "supplier_cost": 9.99,
+      "dropi_live_price": null,
+      "dropi_live_stock": null,
+      "last_checked_at": null,
+      "category": "Moda",
+      "status": "ACTIVE",
+      "dropi_id_history": [
+        {
+          "id": 107191,
+          "costo": 9.99,
+          "desde": "2026-12-13T17:14:03.863310+00:00",
+          "hasta": null,
+          "motivo": "Catálogo inicial"
+        }
+      ]
+    },
+    {
+      "sku": "SKU-PET-06",
+      "name": "Fuente de agua para perros al aire libre",
+      "image_url": "https://d39ru7awumhhs2.cloudfront.net/ecuador/products/103669/1750480970photo_2025-06-20%2023.24.42.jpeg",
+      "sale_price": 28.0,
+      "dropi_product_id": 103669,
+      "variation_id": null,
+      "supplier_cost": 11.0,
+      "dropi_live_price": null,
+      "dropi_live_stock": null,
+      "last_checked_at": null,
+      "category": "Mascotas",
+      "status": "ACTIVE",
+      "dropi_id_history": [
+        {
+          "id": 103669,
+          "costo": 11.0,
+          "desde": "2026-12-13T17:14:03.863310+00:00",
+          "hasta": null,
+          "motivo": "Catálogo inicial"
+        }
+      ]
+    },
+    {
+      "sku": "SKU-LED-07",
+      "name": "LAMPARA LED FLEXIBLE USB",
+      "image_url": "https://d39ru7awumhhs2.cloudfront.net/ecuador/products/152331/img_6a2e5ea5c267a0.62960240_0.jpg",
+      "sale_price": 16.9,
+      "dropi_product_id": 152331,
+      "variation_id": null,
+      "supplier_cost": 4.23,
+      "dropi_live_price": null,
+      "dropi_live_stock": null,
+      "last_checked_at": null,
+      "category": "Tecnologia",
+      "status": "ACTIVE",
+      "dropi_id_history": [
+        {
+          "id": 152331,
+          "costo": 4.23,
+          "desde": "2026-12-13T17:14:03.863310+00:00",
+          "hasta": null,
+          "motivo": "Catálogo inicial"
+        }
+      ]
+    }
+  ]
+}

@@ -32,6 +32,10 @@
           <span id="mcpDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
           <span id="mcpText">Conectar / Verificar Dropi MCP</span>
         </button>
+        <button onclick="downloadMcpSnapshot()" id="btnMcpDiscover"
+          class="text-xs px-3.5 py-2 rounded-lg bg-indigo-600/90 hover:bg-indigo-500 border border-indigo-400/40 text-white font-medium transition flex items-center gap-1.5">
+          <span>📥 Descargar JSON MCP</span>
+        </button>
       </div>
     </div>
   </header>
@@ -572,6 +576,34 @@
         dot.className = "w-2 h-2 rounded-full bg-rose-500";
         txt.textContent = "Reintentar conexión MCP";
         alert("Detalle MCP: " + err.message);
+      }
+    }
+
+    async function downloadMcpSnapshot() {
+      const btn = document.getElementById("btnMcpDiscover");
+      const originalHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = "⏳ Consultando MCP...";
+
+      try {
+        const res = await fetch("/api/mcp/discover?phone=9962573443");
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Error al descubrir MCP");
+
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "mcp_snapshot.json";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      } catch (err) {
+        alert("Error descargando JSON MCP: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = originalHtml;
       }
     }
 
