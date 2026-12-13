@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dropi Anti-Return Shield | COD Ecuador</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans">
+
+  <!-- HEADER -->
+  <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-20">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <img src="https://web.codeleo.dev/dropi-shield.png" alt="Dropi Anti-Return Shield"
+          class="w-20 h-20 rounded-xl object-contain bg-orange-500/20 border border-orange-500/40" />
+        <div>
+          <h1 class="text-lg font-bold tracking-tight text-white">Dropi Anti-Return Shield</h1>
+          <p class="text-xs text-slate-400">Prevención Inteligente de Devoluciones COD · Ecuador</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <span
+          class="text-xs px-3 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 font-medium">
+          🔒 DRY_RUN Activo (Aprobación Humana)
+        </span>
+        <button onclick="checkMcpConnection()" id="btnMcp"
+          class="text-xs px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 transition flex items-center gap-2">
+          <span id="mcpDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+          <span id="mcpText">Conectar / Verificar Dropi MCP</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 py-6 space-y-6">
+
+    <!-- PESTAÑAS -->
+    <nav class="flex gap-2 border-b border-slate-800">
+      <button id="tabBtnShield" onclick="showTab('shield')"
+        class="tab-btn px-4 py-2 text-sm font-semibold rounded-t-lg border-b-2 border-orange-500 text-white">🛡️ Escudo
+        Anti-Devolución</button>
+      <button id="tabBtnProfit" onclick="showTab('profit')"
+        class="tab-btn px-4 py-2 text-sm font-semibold rounded-t-lg border-b-2 border-transparent text-slate-400 hover:text-white">📈
+        Cazador de Productos</button>
+    </nav>
+
+    <!-- CONFIGURACIÓN DE IA EN PANTALLA (GEMINI O ANTHROPIC CLAUDE) -->
+    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-lg">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div>
+          <h2 class="text-sm font-semibold text-white flex items-center gap-2">
+            ⚙️ Motor de Inteligencia Artificial (Multi-Proveedor)
+          </h2>
+          <p class="text-xs text-slate-400">Elige entre Google Gemini o Anthropic (Claude) e ingresa tu API Key
+            directamente aquí.</p>
+        </div>
+        <span id="keyStatusBadge"
+          class="text-xs px-2.5 py-1 rounded-md bg-slate-800 text-slate-400 border border-slate-700">
+          Sin API Key guardada en sesión
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+        <div class="md:col-span-3">
+          <label class="block text-xs text-slate-400 mb-1">Proveedor IA</label>
+          <select id="aiProvider" onchange="onProviderChange()"
+            class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-orange-500">
+            <option value="gemini">Google Gemini</option>
+            <option value="anthropic">Anthropic (Claude API)</option>
+          </select>
+        </div>
+
+        <div class="md:col-span-3">
+          <label class="block text-xs text-slate-400 mb-1">Modelo</label>
+          <select id="aiModel"
+            class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-orange-500"></select>
+        </div>
+
+        <div class="md:col-span-4">
+          <label class="block text-xs text-slate-400 mb-1" id="apiKeyLabel">GEMINI_API_KEY</label>
+          <input type="password" id="apiKeyInput" placeholder="AIzaSy... o sk-ant-..."
+            class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-orange-500" />
+        </div>
+
+        <div class="md:col-span-2">
+          <button onclick="saveApiKey()"
+            class="w-full bg-orange-600 hover:bg-orange-500 text-white font-medium text-sm py-2 px-4 rounded-lg transition">
+            Guardar Key
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== PESTAÑA 1: ESCUDO ===== -->
+    <div id="tab-shield" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+      <!-- COLUMNA IZQUIERDA: RECEPCIÓN DE LA ORDEN -->
+      <section class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-semibold text-white">1. Recepción de Orden COD</h2>
+          <div class="flex gap-1.5">
+            <button type="button" onclick="fillPreset('safe')"
+              class="text-[11px] px-2.5 py-1 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/20">
+              Demo Confiable
+            </button>
+            <button type="button" onclick="fillPreset('risky')"
+              class="text-[11px] px-2.5 py-1 rounded bg-rose-500/10 text-rose-400 border border-rose-500/30 hover:bg-rose-500/20">
+              Demo Riesgoso
+            </button>
+          </div>
+        </div>
+
+        <form id="orderForm" onsubmit="evaluateOrder(event)" class="space-y-3.5">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Origen de la Orden</label>
+            <select id="source" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm">
+              <option value="REAL_MCP">Cuenta Real Dropi (Consulta MCP en Vivo)</option>
+              <option value="SIMULATED">Orden Entrante Simulada + Validación MCP</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Nombre del Comprador (oculto al ingresar)</label>
+            <div class="flex gap-2">
+              <input type="password" id="customer_name" required value="Carlos Mendoza" autocomplete="off"
+                class="min-w-0 flex-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+              <button type="button" onclick="toggleSensitiveField('customer_name', this)" aria-pressed="false"
+                aria-label="Mostrar nombre del comprador"
+                class="rounded-lg border border-slate-700 bg-slate-800 px-3 text-xs text-slate-300 hover:bg-slate-700">
+                Ver
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Teléfono (oculto al ingresar)</label>
+              <div class="flex gap-2">
+                <input type="password" id="phone" required value="0991234567" autocomplete="off" inputmode="tel"
+                  class="min-w-0 flex-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+                <button type="button" onclick="toggleSensitiveField('phone', this)" aria-pressed="false"
+                  aria-label="Mostrar teléfono"
+                  class="rounded-lg border border-slate-700 bg-slate-800 px-3 text-xs text-slate-300 hover:bg-slate-700">
+                  Ver
+                </button>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Ciudad Destino</label>
+              <input type="text" id="city" required value="Quito"
+                class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-3">
+            <div class="col-span-2">
+              <label class="block text-xs text-slate-400 mb-1">Producto</label>
+              <input type="text" id="product" required value="Smartwatch Ultra Pro"
+                class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Valor COD ($)</label>
+              <input type="number" step="0.01" id="amount" required value="39.99"
+                class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+            </div>
+          </div>
+
+          <button type="submit" id="btnEvaluate"
+            class="w-full mt-2 bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-500 hover:to-amber-500 text-white font-semibold py-2.5 px-4 rounded-xl shadow-lg transition flex items-center justify-center gap-2">
+            <span>🛡️ Evaluar Riesgo con Dropi MCP</span>
+          </button>
+        </form>
+
+        <!-- Lista de herramientas MCP detectadas -->
+        <div id="toolsBox" class="hidden pt-3 border-t border-slate-800">
+          <p class="text-xs text-slate-400 mb-1.5">Herramientas MCP activas en Dropi:</p>
+          <div id="toolsList" class="flex flex-wrap gap-1.5"></div>
+        </div>
+      </section>
+
+      <!-- COLUMNA DERECHA: VEREDICTO, PRIVACIDAD Y APROBACIÓN HUMANA -->
+      <section class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between">
+
+        <!-- Estado Inicial -->
+        <div id="emptyState" class="my-auto text-center py-14 px-4">
+          <div class="text-4xl mb-3">📦🔍</div>
+          <h3 class="text-slate-200 font-semibold">Esperando orden para análisis</h3>
+          <p class="text-xs text-slate-400 max-w-md mx-auto mt-1">
+            El Escudo consultará la Huella Digital telefónica y el costo de flete en Dropi MCP, enmascarando datos
+            sensibles automáticamente.
+          </p>
+        </div>
+
+        <!-- Estado Cargando -->
+        <div id="loadingState" class="hidden my-auto text-center py-14">
+          <div
+            class="inline-block w-9 h-9 border-4 border-orange-500 border-t-transparent rounded-full animate-spin mb-3">
+          </div>
+          <p class="text-sm font-medium text-slate-200">Consultando Dropi MCP + Analizando riesgo...</p>
+          <p class="text-xs text-slate-400 mt-1">Verificando efectividad de entregas y tarifa logística en Ecuador</p>
+        </div>
+
+        <!-- Caja de Error -->
+        <div id="errorState"
+          class="hidden bg-rose-950/50 border border-rose-700/60 rounded-xl p-4 text-rose-200 text-sm"></div>
+
+        <!-- Resultado de Evaluación -->
+        <div id="resultState" class="hidden space-y-5">
+          <!-- Banner Semáforo -->
+          <div id="decisionBanner" class="rounded-xl p-4 border flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <span class="text-xs uppercase tracking-wider font-semibold opacity-80">Veredicto del Escudo</span>
+              <h3 id="resDecision" class="text-2xl font-extrabold mt-0.5">APROBAR</h3>
+              <p id="resProvider" class="text-[11px] opacity-75 mt-0.5"></p>
+            </div>
+            <div class="text-right">
+              <div class="text-xs opacity-80">Score de Riesgo</div>
+              <div id="resScore" class="text-3xl font-black">18/100</div>
+            </div>
+          </div>
+
+          <!-- Datos Enmascarados (Regla #2) + Logística -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="bg-slate-950 border border-slate-800 p-3 rounded-xl">
+              <div class="text-[11px] text-slate-400">Cliente (Anonimizado)</div>
+              <div id="resCustomer" class="text-sm font-semibold text-white mt-0.5">C*** M***</div>
+            </div>
+            <div class="bg-slate-950 border border-slate-800 p-3 rounded-xl">
+              <div class="text-[11px] text-slate-400">Teléfono Protegido</div>
+              <div id="resPhone" class="text-sm font-semibold text-white mt-0.5">099*****567</div>
+            </div>
+            <div class="bg-slate-950 border border-slate-800 p-3 rounded-xl">
+              <div class="text-[11px] text-slate-400">Tasa Entrega</div>
+              <div id="resRate" class="text-sm font-semibold text-white mt-0.5">--</div>
+            </div>
+            <div class="bg-slate-950 border border-slate-800 p-3 rounded-xl">
+              <div class="text-[11px] text-slate-400">Flete Estimado</div>
+              <div id="resShipping" class="text-sm font-semibold text-amber-400 mt-0.5">$0.00</div>
+            </div>
+          </div>
+
+          <!-- Razón del Análisis -->
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-4">
+            <h4 class="text-xs font-semibold text-slate-400 uppercase mb-1">Análisis de Huella Digital y Flete</h4>
+            <p id="resReason" class="text-sm text-slate-200 leading-relaxed"></p>
+          </div>
+
+          <!-- Verificación de identidad (comprador nuevo) -->
+          <div id="identityPanel" class="hidden bg-amber-950/30 border border-amber-600/40 rounded-xl p-4 space-y-3">
+            <div>
+              <h4 class="text-sm font-bold text-amber-300">🪪 Comprador nuevo o con poco historial: identidad
+                obligatoria</h4>
+              <p id="identityWhy" class="text-xs text-slate-400 mt-0.5"></p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">Cédula (oculta al ingresar)</label>
+                <div class="flex gap-2">
+                  <input type="password" id="cedula" maxlength="10" inputmode="numeric" autocomplete="off"
+                    placeholder="10 dígitos"
+                    class="min-w-0 flex-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+                  <button type="button" onclick="toggleSensitiveField('cedula', this)"
+                    class="rounded-lg border border-slate-700 bg-slate-800 px-3 text-xs text-slate-300 hover:bg-slate-700">Ver</button>
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">Dirección de entrega</label>
+                <input type="text" id="address" placeholder="Calle principal y secundaria, sector"
+                  class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+              </div>
+            </div>
+            <label class="flex items-start gap-2 text-xs text-slate-300">
+              <input type="checkbox" id="consent" class="mt-0.5" />
+              <span>El comprador aceptó el tratamiento de su cédula y dirección para verificar la entrega
+                (LOPDP).</span>
+            </label>
+            <button type="button" onclick="checkIdentity()" id="btnIdentity"
+              class="w-full bg-amber-600 hover:bg-amber-500 text-white font-semibold text-sm py-2 px-4 rounded-lg transition">
+              Verificar identidad
+            </button>
+            <p class="text-[11px] text-slate-500">La cédula se valida en tu servidor; no se envía a la IA. La dirección
+              se consulta en OpenStreetMap sin nombre ni teléfono.</p>
+            <div id="identityResult" class="hidden space-y-2"></div>
+          </div>
+
+          <!-- Mensaje de Confirmación por WhatsApp -->
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <h4 class="text-xs font-semibold text-emerald-400 uppercase">💬 Mensaje WhatsApp Sugerido</h4>
+              <button onclick="copyWhatsapp()" class="text-xs text-slate-400 hover:text-white underline">
+                Copiar texto
+              </button>
+            </div>
+            <textarea id="resWhatsapp" rows="3"
+              class="w-full bg-slate-900 border border-slate-800 rounded-lg p-2.5 text-xs text-slate-200 focus:outline-none"></textarea>
+          </div>
+
+          <!-- Traza MCP en vivo -->
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+            <h4 class="text-[11px] font-semibold text-slate-400 uppercase mb-1.5">Traza de Ejecución MCP (Regla #3
+              DRY_RUN)</h4>
+            <ul id="resMcpLogs" class="text-xs font-mono text-slate-400 space-y-1 max-h-28 overflow-y-auto"></ul>
+          </div>
+
+          <!-- Botones de Decisión Humana Final -->
+          <div class="pt-2 border-t border-slate-800 flex flex-wrap gap-3">
+            <button onclick="simulateOrderApproval()"
+              class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm py-2.5 px-4 rounded-xl transition">
+              ✅ Simular Aprobación y Guía (Humano)
+            </button>
+            <button onclick="openWhatsAppConfirmation()"
+              class="flex-1 bg-amber-600 hover:bg-amber-500 text-white font-semibold text-sm py-2.5 px-4 rounded-xl transition">
+              📲 Retener y Confirmar por WhatsApp
+            </button>
+          </div>
+          <div id="humanActionFeedback"
+            class="hidden text-center text-xs font-medium py-2 rounded-lg bg-slate-800 text-emerald-300"></div>
+        </div>
+
+      </section>
+    </div>
+
+    <!-- ===== PESTAÑA 2: CAZADOR DE PRODUCTOS + RENTABILIDAD REAL ===== -->
+    <div id="tab-profit" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <section class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+        <div>
+          <h2 class="text-base font-semibold text-white">Calculadora de Rentabilidad Real</h2>
+          <p class="text-xs text-slate-400 mt-0.5">Cruza <code>list_products</code> + <code>quote_shipping</code> en
+            varias ciudades y calcula tu precio mínimo y CPA máximo.</p>
+        </div>
+        <form onsubmit="analyzeProfit(event)" class="space-y-3">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Origen de datos</label>
+            <select id="pSource" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm">
+              <option value="REAL_MCP">Dropi MCP en vivo (precio proveedor + fletes reales)</option>
+              <option value="SIMULATED">Datos de ejemplo (SIMULADO, para probar sin conexión)</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-3 gap-3">
+            <div class="col-span-2">
+              <label class="block text-xs text-slate-400 mb-1">Producto (nombre o ID)</label>
+              <input id="pQuery" required value="Smartwatch"
+                class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Tu precio venta $</label>
+              <input id="pPrice" type="number" step="0.01" placeholder="auto"
+                class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Devoluciones esperadas %</label>
+              <input id="pReturn" type="number" step="1" min="0" max="95" value="20"
+                class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Flete de regreso (× ida)</label>
+              <input id="pK" type="number" step="0.1" min="0" value="1"
+                class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">CPA publicidad $ / pedido</label>
+              <input id="pCpa" type="number" step="0.01" min="0" value="3"
+                class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Utilidad objetivo $ / pedido</label>
+              <input id="pTarget" type="number" step="0.01" min="0" value="2"
+                class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+            </div>
+            <div class="col-span-2">
+              <label class="block text-xs text-slate-400 mb-1">Comisión plataforma $ / pedido entregado</label>
+              <input id="pFee" type="number" step="0.01" min="0" value="0"
+                class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+            </div>
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="text-xs text-slate-400">Ciudades y peso en tus ventas (supuesto editable)</label>
+              <button type="button" onclick="addCityRow('', 5)"
+                class="text-[11px] text-orange-400 hover:text-orange-300">+ ciudad</button>
+            </div>
+            <div id="cityRows" class="space-y-1.5 max-h-52 overflow-y-auto pr-1"></div>
+          </div>
+          <button type="submit" id="btnProfit"
+            class="w-full bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-500 hover:to-amber-500 text-white font-semibold py-2.5 px-4 rounded-xl shadow-lg transition">
+            📈 Calcular rentabilidad
+          </button>
+        </form>
+      </section>
+
+      <section class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-2xl p-5">
+        <div id="pEmpty" class="text-center py-14 px-4">
+          <div class="text-4xl mb-3">🧮</div>
+          <h3 class="text-slate-200 font-semibold">Descubre si tu producto realmente deja plata</h3>
+          <p class="text-xs text-slate-400 max-w-md mx-auto mt-1">Dropi cotiza una ciudad a la vez. Aquí ves el flete
+            ponderado, el precio mínimo y el CPA máximo en todo el país.</p>
+        </div>
+        <div id="pLoading" class="hidden text-center py-14">
+          <div
+            class="inline-block w-9 h-9 border-4 border-orange-500 border-t-transparent rounded-full animate-spin mb-3">
+          </div>
+          <p class="text-sm font-medium text-slate-200">Cotizando fletes en las ciudades...</p>
+        </div>
+        <div id="pError" class="hidden bg-rose-950/50 border border-rose-700/60 rounded-xl p-4 text-rose-200 text-sm">
+        </div>
+        <div id="pResult" class="hidden space-y-4">
+          <div id="pBanner" class="rounded-xl p-4 border flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="text-xs uppercase tracking-wider font-semibold opacity-80">Veredicto</span>
+              <h3 id="pVerdict" class="text-2xl font-extrabold"></h3>
+              <p id="pProduct" class="text-xs opacity-80 mt-0.5"></p>
+            </div>
+            <div class="text-right">
+              <div class="text-xs opacity-80">Utilidad esperada / pedido</div>
+              <div id="pProfit" class="text-3xl font-black"></div>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="pKpis"></div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs">
+              <thead class="text-slate-400 text-left">
+                <tr>
+                  <th class="py-1.5 pr-2">Ciudad</th>
+                  <th class="pr-2">Peso</th>
+                  <th class="pr-2">Flete</th>
+                  <th class="pr-2">Utilidad / pedido</th>
+                  <th class="pr-2">Devol. máx.</th>
+                  <th>Estado</th>
+                </tr>
+              </thead>
+              <tbody id="pRows" class="text-slate-200"></tbody>
+            </table>
+          </div>
+          <div id="pSkipped" class="hidden text-xs text-amber-300"></div>
+          <ul id="pAdvice" class="list-disc pl-5 text-sm text-slate-200 space-y-1"></ul>
+          <p id="pAssume" class="text-[11px] text-slate-500"></p>
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+            <h4 class="text-[11px] font-semibold text-slate-400 uppercase mb-1.5">Traza de Ejecución MCP</h4>
+            <ul id="pTrace" class="text-xs font-mono text-slate-400 space-y-1 max-h-24 overflow-y-auto"></ul>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <dialog id="simulatedOrderModal"
+    class="w-[calc(100%-2rem)] max-w-md rounded-2xl border border-emerald-500/30 bg-slate-900 p-0 text-slate-100 shadow-2xl backdrop:bg-slate-950/80">
+    <div class="p-6">
+      <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-emerald-500/10 text-2xl">
+        ✓
+      </div>
+      <h2 id="simulatedOrderTitle" class="text-lg font-bold text-white">
+        Simulación: orden creada en Dropi
+      </h2>
+      <p class="mt-3 text-sm leading-6 text-slate-300">
+        Esta es solo una demostración. No se creó ninguna orden real en Dropi ni se generó una guía.
+      </p>
+      <button type="button" onclick="closeSimulatedOrderModal()"
+        class="mt-6 w-full rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-500">
+        Entendido
+      </button>
+    </div>
+  </dialog>
+
+  <script>
+    const MODELS = {
+      gemini: [
+        { value: "gemini-2.5-flash", label: "gemini-2.5-flash (Rápido / Recomendado)" },
+        { value: "gemini-2.5-pro", label: "gemini-2.5-pro (Razonamiento avanzado)" }
+      ],
+      anthropic: [
+        { value: "claude-sonnet-5-5", label: "claude-sonnet-5-5 (Recomendado)" },
+        { value: "claude-haiku-5-5", label: "claude-haiku-5-5 (Económico)" },
+        { value: "claude-opus-5-5", label: "claude-opus-5-5 (Máximo razonamiento)" }
+      ]
+    };
+
+    const esc = (v) => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const usd = (n) => (n < 0 ? "-$" : "$") + Math.abs(Number(n) || 0).toFixed(2);
+
+    function showTab(name) {
+      for (const t of ["shield", "profit"]) {
+        document.getElementById("tab-" + t).classList.toggle("hidden", t !== name);
+        const b = document.getElementById("tabBtn" + (t === "shield" ? "Shield" : "Profit"));
+        b.className = "tab-btn px-4 py-2 text-sm font-semibold rounded-t-lg border-b-2 " +
+          (t === name ? "border-orange-500 text-white" : "border-transparent text-slate-400 hover:text-white");
+      }
+    }
+
+    function onProviderChange() {
+      const provider = document.getElementById("aiProvider").value;
+      const modelSelect = document.getElementById("aiModel");
+      const label = document.getElementById("apiKeyLabel");
+
+      label.textContent = provider === "gemini" ? "GEMINI_API_KEY" : "ANTHROPIC_API_KEY";
+      document.getElementById("apiKeyInput").placeholder =
+        provider === "gemini" ? "Pega tu clave AIzaSy..." : "Pega tu clave sk-ant-...";
+
+      modelSelect.innerHTML = MODELS[provider]
+        .map(m => `<option value="${m.value}">${m.label}</option>`)
+        .join("");
+    }
+
+    async function refreshConfigStatus() {
+      try {
+        const res = await fetch("/api/config");
+        const data = await res.json();
+        const badge = document.getElementById("keyStatusBadge");
+        const active = [];
+        if (data.configured_providers.includes("gemini") || data.env_gemini) active.push("Gemini");
+        if (data.configured_providers.includes("anthropic") || data.env_anthropic) active.push("Anthropic");
+
+        if (active.length > 0) {
+          badge.textContent = `✅ Activo: ${active.join(" + ")}`;
+          badge.className = "text-xs px-2.5 py-1 rounded-md bg-emerald-500/10 text-emerald-300 border border-emerald-500/30";
+        }
+      } catch (_) { }
+    }
+
+    async function saveApiKey() {
+      const provider = document.getElementById("aiProvider").value;
+      const model = document.getElementById("aiModel").value;
+      const api_key = document.getElementById("apiKeyInput").value.trim();
+
+      if (!api_key) {
+        alert("Por favor pega tu API Key antes de guardar.");
+        return;
+      }
+
+      const res = await fetch("/api/config", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ provider, api_key, model })
+      });
+
+      if (res.ok) {
+        document.getElementById("apiKeyInput").value = "";
+        await refreshConfigStatus();
+      } else {
+        const err = await res.json();
+        alert(err.detail || "Error guardando API Key");
+      }
+    }
+
+    async function checkMcpConnection() {
+      const dot = document.getElementById("mcpDot");
+      const txt = document.getElementById("mcpText");
+      dot.className = "w-2 h-2 rounded-full bg-amber-400 animate-pulse";
+      txt.textContent = "Conectando a Dropi MCP...";
+
+      try {
+        const res = await fetch("/api/tools");
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Error MCP");
+
+        dot.className = "w-2 h-2 rounded-full bg-emerald-400";
+        txt.textContent = `Dropi MCP Conectado (${data.tools.length} tools)`;
+
+        const box = document.getElementById("toolsBox");
+        const list = document.getElementById("toolsList");
+        box.classList.remove("hidden");
+        list.innerHTML = data.tools
+          .map(t => `<span class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">${esc(t)}</span>`)
+          .join("");
+      } catch (err) {
+        dot.className = "w-2 h-2 rounded-full bg-rose-500";
+        txt.textContent = "Reintentar conexión MCP";
+        alert("Detalle MCP: " + err.message);
+      }
+    }
+
+    function toggleSensitiveField(fieldId, button) {
+      const field = document.getElementById(fieldId);
+      const showValue = field.type === "password";
+      field.type = showValue ? "text" : "password";
+      button.textContent = showValue ? "Ocultar" : "Ver";
+      button.setAttribute("aria-label", `${showValue ? "Ocultar" : "Mostrar"} ${fieldId === "phone" ? "teléfono" : fieldId === "cedula" ? "cédula" : "nombre del comprador"}`);
+      button.setAttribute("aria-pressed", String(showValue));
+    }
+
+    function fillPreset(type) {
+      if (type === "safe") {
+        document.getElementById("customer_name").value = "María Fernanda López";
+        document.getElementById("phone").value = "0998765432";
+        document.getElementById("city").value = "Guayaquil";
+        document.getElementById("product").value = "Kit Skincare Hidratante";
+        document.getElementById("amount").value = "29.90";
+      } else {
+        document.getElementById("customer_name").value = "Pedro Morales";
+        document.getElementById("phone").value = "0980001122";
+        document.getElementById("city").value = "Lago Agrio";
+        document.getElementById("product").value = "Audífonos Gamer Pro";
+        document.getElementById("amount").value = "65.00";
+      }
+    }
+
+    async function evaluateOrder(event) {
+      event.preventDefault();
+      document.getElementById("emptyState").classList.add("hidden");
+      document.getElementById("errorState").classList.add("hidden");
+      document.getElementById("resultState").classList.add("hidden");
+      document.getElementById("humanActionFeedback").classList.add("hidden");
+      document.getElementById("identityPanel").classList.add("hidden");
+      document.getElementById("identityResult").classList.add("hidden");
+      document.getElementById("loadingState").classList.remove("hidden");
+
+      const payload = {
+        source: document.getElementById("source").value,
+        customer_name: document.getElementById("customer_name").value,
+        phone: document.getElementById("phone").value,
+        city: document.getElementById("city").value,
+        product: document.getElementById("product").value,
+        amount: parseFloat(document.getElementById("amount").value),
+        provider: document.getElementById("aiProvider").value,
+        model: document.getElementById("aiModel").value,
+        api_key: document.getElementById("apiKeyInput").value.trim() || null
+      };
+
+      try {
+        const res = await fetch("/api/evaluate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Error en la evaluación");
+
+        renderResult(data);
+      } catch (err) {
+        const errBox = document.getElementById("errorState");
+        errBox.textContent = "⚠️ " + err.message;
+        errBox.classList.remove("hidden");
+      } finally {
+        document.getElementById("loadingState").classList.add("hidden");
+      }
+    }
+
+    function renderResult(data) {
+      lastVerdict = data;
+      const isHold = (data.decision || "").toUpperCase() === "RETENER";
+      const banner = document.getElementById("decisionBanner");
+
+      if (data.identity_required) {
+        banner.className = "rounded-xl p-4 border bg-amber-950/60 border-amber-600/50 text-amber-100 flex flex-wrap items-center justify-between gap-4";
+        document.getElementById("resDecision").textContent = "⏳ PENDIENTE: VERIFICAR IDENTIDAD";
+        const n = data.total_orders;
+        document.getElementById("identityWhy").textContent =
+          (n === null ? "Sin historial de entregas en Dropi" : `Solo ${n} pedido(s) previos (umbral: ${data.new_buyer_threshold})`) +
+          `. Veredicto preliminar de la IA: ${isHold ? "RETENER" : "APROBAR"}. Pide cédula y dirección antes de despachar.`;
+        document.getElementById("identityPanel").classList.remove("hidden");
+      } else if (isHold) {
+        banner.className = "rounded-xl p-4 border bg-rose-950/60 border-rose-600/50 text-rose-100 flex flex-wrap items-center justify-between gap-4";
+        document.getElementById("resDecision").textContent = "🔴 RETENER ORDEN (ALTO RIESGO)";
+      } else {
+        banner.className = "rounded-xl p-4 border bg-emerald-950/60 border-emerald-600/50 text-emerald-100 flex flex-wrap items-center justify-between gap-4";
+        document.getElementById("resDecision").textContent = "🟢 APROBAR DESPACHO (CONFIABLE)";
+      }
+
+      document.getElementById("resScore").textContent = `${data.risk_score ?? "--"}/100`;
+      document.getElementById("resProvider").textContent = `Evaluado con ${data.provider_used}`;
+      document.getElementById("resCustomer").textContent = data.masked_customer || "---";
+      document.getElementById("resPhone").textContent = data.masked_phone || "---";
+      document.getElementById("resRate").textContent = data.delivery_rate || "Consultado";
+      document.getElementById("resShipping").textContent = data.shipping_cost_est || "N/D";
+      document.getElementById("resReason").textContent = data.reason || "";
+      document.getElementById("resWhatsapp").value = data.whatsapp_message || "";
+
+      const logsEl = document.getElementById("resMcpLogs");
+      logsEl.innerHTML = (data.mcp_trace || [])
+        .map(l => `<li>• ${esc(l)}</li>`)
+        .join("");
+
+      document.getElementById("resultState").classList.remove("hidden");
+    }
+
+    function copyWhatsapp() {
+      const txt = document.getElementById("resWhatsapp");
+      txt.select();
+      navigator.clipboard.writeText(txt.value);
+    }
+
+    function humanAction(statusText) {
+      const fb = document.getElementById("humanActionFeedback");
+      fb.textContent = `👤 Decisión humana en esta pantalla: Orden ${statusText} (sin enviar cambios a Dropi).`;
+      fb.classList.remove("hidden");
+    }
+
+    function simulateOrderApproval() {
+      humanAction("APROBADA PARA DESPACHO (SIMULACIÓN)");
+      document.getElementById("simulatedOrderModal").showModal();
+    }
+
+    function closeSimulatedOrderModal() {
+      document.getElementById("simulatedOrderModal").close();
+    }
+
+    function openWhatsAppConfirmation() {
+      const rawPhone = document.getElementById("phone").value.replace(/\D/g, "");
+      const ecPhone = rawPhone.startsWith("0") ? "593" + rawPhone.slice(1) : rawPhone;
+      const msg = encodeURIComponent(document.getElementById("resWhatsapp").value);
+      humanAction("RETENIDA - ENVIANDO CONFIRMACIÓN WHATSAPP");
+      window.open(`https://wa.me/${ecPhone}?text=${msg}`, "_blank");
+    }
+
+
+    let lastVerdict = null;
+
+    async function checkIdentity() {
+      const out = document.getElementById("identityResult");
+      const btn = document.getElementById("btnIdentity");
+      if (!document.getElementById("consent").checked) { alert("Marca el consentimiento del comprador antes de verificar."); return; }
+      btn.disabled = true; btn.textContent = "Verificando...";
+      try {
+        const res = await fetch("/api/identity/check", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            cedula: document.getElementById("cedula").value,
+            address: document.getElementById("address").value,
+            city: document.getElementById("city").value,
+            consent: true,
+            base_score: lastVerdict ? lastVerdict.risk_score : 0
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Error verificando identidad");
+
+        const tag = (src) => /REAL/.test(src) ? "bg-emerald-500/10 text-emerald-300 border-emerald-500/30"
+          : "bg-slate-800 text-slate-400 border-slate-700";
+        const icon = (c) => c.ok === true ? "✅" : c.ok === false ? "⚠️" : "➖";
+        out.innerHTML = data.checks.map(c => `
+          <div class="bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-xs">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-semibold text-slate-200">${icon(c)} ${esc(c.name)}</span>
+              <span class="px-1.5 py-0.5 rounded border text-[10px] ${tag(c.source)}">${esc(c.source)}</span>
+            </div>
+            <p class="text-slate-400 mt-1">${esc(c.detail)}${c.caveat ? " <em>" + esc(c.caveat) + "</em>" : ""}</p>
+          </div>`).join("") + `
+          <div class="text-xs text-slate-300">Cédula: <span class="font-mono">${esc(data.masked_cedula)}</span> ·
+            Riesgo ${Math.round(data.base_score)} → <strong>${Math.round(data.adjusted_score)}/100</strong></div>
+          ${data.notes.map(n => `<div class="text-[11px] text-amber-300">• ${esc(n)}</div>`).join("")}`;
+        out.classList.remove("hidden");
+
+        const hold = data.final_decision === "RETENER";
+        const banner = document.getElementById("decisionBanner");
+        banner.className = "rounded-xl p-4 border flex flex-wrap items-center justify-between gap-4 " +
+          (hold ? "bg-rose-950/60 border-rose-600/50 text-rose-100" : "bg-emerald-950/60 border-emerald-600/50 text-emerald-100");
+        document.getElementById("resDecision").textContent = hold ? "🔴 RETENER (identidad dudosa o riesgo alto)" : "🟢 APROBAR (identidad sin alertas)";
+        document.getElementById("resScore").textContent = `${Math.round(data.adjusted_score)}/100`;
+      } catch (err) {
+        out.innerHTML = `<div class="text-xs text-rose-300">⚠️ ${esc(err.message)}</div>`;
+        out.classList.remove("hidden");
+      } finally {
+        btn.disabled = false; btn.textContent = "Verificar identidad";
+      }
+    }
+
+    // ---------- Cazador de productos ----------
+    const DEFAULT_CITIES = [["Guayaquil", 30], ["Quito", 28], ["Cuenca", 9], ["Machala", 7], ["Ambato", 6], ["Portoviejo", 6], ["Santa Elena", 4], ["Loja", 4]];
+
+    function addCityRow(city, weight) {
+      const row = document.createElement("div");
+      row.className = "flex gap-2 city-row";
+      row.innerHTML = `
+        <input class="c-name min-w-0 flex-1 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs" value="${esc(city)}" placeholder="Ciudad" />
+        <input class="c-weight w-20 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs" type="number" min="0" step="1" value="${weight}" title="Peso relativo" />
+        <button type="button" onclick="this.parentElement.remove()" class="text-slate-500 hover:text-rose-400 px-1" aria-label="Quitar ciudad">✕</button>`;
+      document.getElementById("cityRows").appendChild(row);
+    }
+
+    async function analyzeProfit(event) {
+      event.preventDefault();
+      const cities = [...document.querySelectorAll(".city-row")]
+        .map(r => ({ city: r.querySelector(".c-name").value.trim(), weight: parseFloat(r.querySelector(".c-weight").value) || 0 }))
+        .filter(c => c.city);
+      const num = (id) => parseFloat(document.getElementById(id).value);
+      const payload = {
+        source: document.getElementById("pSource").value,
+        query: document.getElementById("pQuery").value,
+        sale_price: num("pPrice") || null,
+        cities,
+        return_rate: (num("pReturn") || 0) / 100,
+        return_freight_factor: num("pK") || 0,
+        platform_fee: num("pFee") || 0,
+        cpa_target: num("pCpa") || 0,
+        target_profit: num("pTarget") || 0,
+        provider: document.getElementById("aiProvider").value,
+        model: document.getElementById("aiModel").value,
+        api_key: document.getElementById("apiKeyInput").value.trim() || null
+      };
+      for (const id of ["pEmpty", "pError", "pResult"]) document.getElementById(id).classList.add("hidden");
+      document.getElementById("pLoading").classList.remove("hidden");
+      try {
+        const res = await fetch("/api/profit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Error en el análisis");
+        renderProfit(data);
+      } catch (err) {
+        const box = document.getElementById("pError");
+        box.textContent = "⚠️ " + err.message;
+        box.classList.remove("hidden");
+      } finally {
+        document.getElementById("pLoading").classList.add("hidden");
+      }
+    }
+
+    function renderProfit(d) {
+      const palette = {
+        VIABLE: ["bg-emerald-950/60 border-emerald-600/50 text-emerald-100", "🟢 VIABLE"],
+        AJUSTADO: ["bg-amber-950/60 border-amber-600/50 text-amber-100", "🟡 MARGEN AJUSTADO"],
+        NO_RENTABLE: ["bg-rose-950/60 border-rose-600/50 text-rose-100", "🔴 NO RENTABLE"],
+        SIN_DATOS: ["bg-slate-800 border-slate-700 text-slate-200", "SIN COTIZACIONES"]
+      };
+      const [cls, label] = palette[d.verdict] || palette.SIN_DATOS;
+      document.getElementById("pBanner").className = "rounded-xl p-4 border flex flex-wrap items-center justify-between gap-3 " + cls;
+      document.getElementById("pVerdict").textContent = label + (d.source === "SIMULATED" ? " (DATOS SIMULADOS)" : "");
+      document.getElementById("pProduct").textContent = `${d.product.name} · proveedor ${usd(d.product.supplier_price)} · venta ${usd(d.product.sale_price)}`;
+      const s = d.summary || {};
+      document.getElementById("pProfit").textContent = s.expected_after_ads !== undefined ? usd(s.expected_after_ads) : "--";
+
+      const kpi = (t, v, sub) => `<div class="bg-slate-950 border border-slate-800 p-3 rounded-xl"><div class="text-[11px] text-slate-400">${t}</div><div class="text-sm font-semibold text-white mt-0.5">${v}</div>${sub ? `<div class="text-[10px] text-slate-500 mt-0.5">${sub}</div>` : ""}</div>`;
+      document.getElementById("pKpis").innerHTML = s.min_price === undefined ? "" :
+        kpi("Flete promedio ponderado", usd(d.avg_shipping)) +
+        kpi("Precio mínimo de venta", usd(s.min_price), "con tu CPA y utilidad objetivo") +
+        kpi("CPA máx. por pedido", usd(s.cpa_max_per_order), "punto de equilibrio") +
+        kpi("Devolución máx. tolerable", (s.breakeven_return_rate * 100).toFixed(0) + "%", `CPA máx. por entrega: ${usd(s.cpa_max_per_delivered)}`);
+
+      const color = { RENTABLE: "text-emerald-400", AJUSTADO: "text-amber-400", PIERDE: "text-rose-400" };
+      document.getElementById("pRows").innerHTML = d.cities.map(c => `
+        <tr class="border-t border-slate-800">
+          <td class="py-1.5 pr-2">${esc(c.city)}</td><td class="pr-2">${c.weight_pct}%</td><td class="pr-2">${usd(c.shipping)}</td>
+          <td class="pr-2 ${c.expected_after_ads < 0 ? "text-rose-400" : ""}">${usd(c.expected_after_ads)}</td>
+          <td class="pr-2">${(c.breakeven_return_rate * 100).toFixed(0)}%</td>
+          <td class="font-semibold ${color[c.status] || ""}">${esc(c.status)}</td>
+        </tr>`).join("");
+
+      const sk = document.getElementById("pSkipped");
+      sk.classList.toggle("hidden", !d.skipped.length);
+      sk.textContent = d.skipped.length ? "Sin cotización: " + d.skipped.map(x => `${x.city} (${x.reason})`).join("; ") : "";
+      document.getElementById("pAdvice").innerHTML = d.advice.map(a => `<li>${esc(a)}</li>`).join("");
+      document.getElementById("pAssume").textContent = d.assumptions.note;
+      document.getElementById("pTrace").innerHTML = (d.mcp_trace || []).map(l => `<li>• ${esc(l)}</li>`).join("");
+      document.getElementById("pResult").classList.remove("hidden");
+    }
+
+    onProviderChange();
+    DEFAULT_CITIES.forEach(([c, w]) => addCityRow(c, w));
+    refreshConfigStatus();
+  </script>
+</body>
+
+</html>

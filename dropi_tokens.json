@@ -1,0 +1,39 @@
+{
+  "client_info": {
+    "response_types": [
+      "code"
+    ],
+    "scope": null,
+    "client_name": "Dropi Enterprise Shield",
+    "client_uri": null,
+    "logo_uri": null,
+    "contacts": null,
+    "tos_uri": null,
+    "policy_uri": null,
+    "jwks_uri": null,
+    "jwks": null,
+    "software_id": null,
+    "software_version": null,
+    "redirect_uris": [
+      "http://localhost:8765/callback"
+    ],
+    "token_endpoint_auth_method": "none",
+    "grant_types": [
+      "authorization_code",
+      "refresh_token"
+    ],
+    "application_type": null,
+    "client_id": "dropi-enterprise-shield-84f65820",
+    "client_secret": null,
+    "client_id_issued_at": 1796745129,
+    "client_secret_expires_at": null,
+    "issuer": "https://mcp.dropi.co"
+  },
+  "tokens": {
+    "access_token": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJjbGllbnRfaWQiOiJkcm9waS1lbnRlcnByaXNlLXNoaWVsZC04NGY2NTgyMCIsImNvdW50cnlfY29kZSI6IkVDIiwicGVybWlzc2lvbnMiOiJyZWFkOmludmVudG9yeSx3cml0ZTppbnZlbnRvcnkscmVhZDpvcmRlcnMsd3JpdGU6b3JkZXJzLHJlYWQ6YmlsbGluZyxyZWFkOnJlcG9ydHMiLCJ3aGl0ZV9icmFuZF9pZCI6MSwidXNlcl90eXBlIjoiRFJPUFNISVBQRVIiLCJ1c2VyX25hbWUiOiJBbmRyZXMiLCJpc3MiOiJodHRwczovL2FwaS5kcm9waS5lYyIsInN1YiI6IjE5OTg4NyIsImF1ZCI6WyJodHRwczovL21jcC5kcm9waS5jby9tY3AiXSwiZXhwIjoxNzk2ODM0MjgwLCJuYmYiOjE3OTY4MzA2ODAsImlhdCI6MTc5NjgzMDY4MCwianRpIjoibk5sejZpamlyZ1JCazdlUTdQTUNmUSJ9.ZLOfh5PAeZIVJS435bBAx4ilZx2jhJJttTntCeNdcAO0PzjUYlfh891T7qoELva8bPugIbJVCWggW_rXZECcOqDQjbjBWv2DI-iN4Jkg3uv17z6JKx-gfGHOYEUYiKlHLGYqgGMwdfAVuuanXPbFpF5whL_yD7i6gIWWnAcnhd0Xz_eGxCOIjpuAQk4DabkL9XmQ-o4Ah6S_gbr2lkFcIJ7chRfWcq3-T1HGCJ7i461j1eWnydiCGJ84S1zvP21OWR8ODc0ats0SAZPtnm6UX1HCt-EF8ncSVCQz3MDR-dw2foMMJT4KycoBzi9tT-eS34FBs_bRp-VGdpzDbNCNUw",
+    "token_type": "Bearer",
+    "expires_in": 3600,
+    "scope": "mcp",
+    "refresh_token": "VPfoSDFDnfH8zyeKhzUPN23RYhMOjYpxMUF90bfyE2_-7oWJLiIwwuUsx8lxoZ-G"
+  }
+}
